@@ -3,6 +3,8 @@ import { Download, Printer } from "lucide-react";
 import { useApp, Heading, Table, api, fmt, staffName, pretty } from "./state";
 import { code, yearLabel, domains, school, team, title, pick } from "../shared";
 import { Comparison } from "./records";
+import IEP from "./iep";
+const iepLabel = "Individualised education plan";
 const reports = {
   "Department annual report": "Summary",
   "Programme evaluation": "Programme",
@@ -10,7 +12,7 @@ const reports = {
   "Individual child profile": "Profile",
   "Screening report": "Screening",
   "Baseline assessment": "Baseline",
-  "Individualised education plan": "IEP",
+  [iepLabel]: "IEP",
   "Intervention report": "Session",
   "Midline assessment": "Midline",
   "Endline assessment": "Endline",
@@ -31,11 +33,11 @@ function Filter({ label, options, value, change }) {
     </label>
   );
 }
-export default function Reports() {
+export default function Reports({ initialChild }) {
   const { children, current, programmes, year, people } = useApp();
   const [filter, set] = useState({
-    report: Object.keys(reports)[0],
-    child: "",
+    report: initialChild ? iepLabel : Object.keys(reports)[0],
+    child: initialChild?.id || "",
     grade: "",
     programme: "",
     domain: "",
@@ -46,12 +48,15 @@ export default function Reports() {
   const { report, child, grade, programme, domain, from, to } = filter,
     type = reports[report];
   const change = (k) => (v) => set({ ...filter, [k]: v });
-  const selected = children.filter(
-    (c) =>
-      (!child || c.id === +child) &&
-      (!grade || grade === c.grade) &&
-      (!programme || c.programmes.includes(programme)),
-  );
+  const selected =
+    type === "IEP"
+      ? []
+      : children.filter(
+          (c) =>
+            (!child || c.id === +child) &&
+            (!grade || grade === c.grade) &&
+            (!programme || c.programmes.includes(programme)),
+        );
   const list = selected.flatMap((c) =>
     current
       .filter(
@@ -229,21 +234,35 @@ export default function Reports() {
   return (
     <>
       <Heading name="Reports">
-        <button className="outline" onClick={() => download(true)}>
-          <Printer size={18} />
-          Print / PDF
-        </button>
-        <button onClick={() => download(false)}>
-          <Download size={18} />
-          Excel
-        </button>
+        {type !== "IEP" && (
+          <>
+            <button className="outline" onClick={() => download(true)}>
+              <Printer size={18} />
+              Print / PDF
+            </button>
+            <button onClick={() => download(false)}>
+              <Download size={18} />
+              Excel
+            </button>
+          </>
+        )}
       </Heading>
       <section className="panel filters noPrint">
         <label>
           Report
           <select
             value={report}
-            onChange={(e) => change("report")(e.target.value)}
+            onChange={(e) =>
+              set({
+                ...filter,
+                report: e.target.value,
+                grade: "",
+                programme: "",
+                domain: "",
+                from: "",
+                to: "",
+              })
+            }
           >
             {Object.keys(reports).map((k) => (
               <option key={k}>{k}</option>
@@ -256,71 +275,85 @@ export default function Reports() {
             value={child}
             onChange={(e) => change("child")(e.target.value)}
           >
-            <option value="">All</option>
+            <option value="">
+              {type === "IEP" ? "IEP review list" : "All"}
+            </option>
             {children.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name}
+                {type === "IEP" ? c.name + " · " + code(c.id) : c.name}
               </option>
             ))}
           </select>
         </label>
-        <Filter
-          label="Grade"
-          options={grades}
-          value={grade}
-          change={change("grade")}
-        />
-        <Filter
-          label="Programme"
-          options={programmes}
-          value={programme}
-          change={change("programme")}
-        />
-        <Filter
-          label="Domain"
-          options={domains}
-          value={domain}
-          change={change("domain")}
-        />
-        {["from", "to"].map((k) => (
-          <label key={k}>
-            {pretty(k)}
-            <input
-              type="date"
-              value={filter[k]}
-              onChange={(e) => change(k)(e.target.value)}
+        {type !== "IEP" && (
+          <>
+            <Filter
+              label="Grade"
+              options={grades}
+              value={grade}
+              change={change("grade")}
             />
-          </label>
-        ))}
+            <Filter
+              label="Programme"
+              options={programmes}
+              value={programme}
+              change={change("programme")}
+            />
+            <Filter
+              label="Domain"
+              options={domains}
+              value={domain}
+              change={change("domain")}
+            />
+            {["from", "to"].map((k) => (
+              <label key={k}>
+                {pretty(k)}
+                <input
+                  type="date"
+                  value={filter[k]}
+                  onChange={(e) => change(k)(e.target.value)}
+                />
+              </label>
+            ))}
+          </>
+        )}
       </section>
-      <section className="panel stack report">
-        <h2>{report}</h2>
-        <p>
-          {[school, yearLabel(year), grade, programme, domain, from, to]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
-        {error && <p role="alert">{error}</p>}
-        <div className="noPrint">
-          <Table head={head} rows={rows} />
-        </div>
-        <div className="printOnly">
-          {rows.map((row, i) => (
-            <dl key={i}>
-              {row.map(
-                (v, j) =>
-                  v !== "" && (
-                    <div key={j}>
-                      <dt>{head[j]}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ),
-              )}
-            </dl>
-          ))}
-        </div>
-        {child && type === "Summary" && <Comparison entries={list} />}
-      </section>
+      {type === "IEP" ? (
+        <IEP
+          key={child}
+          select={change("child")}
+          child={children.find((c) => c.id === Number(child))}
+        />
+      ) : (
+        <section className="panel stack report">
+          <h2>{report}</h2>
+          <p>
+            {[school, yearLabel(year), grade, programme, domain, from, to]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          {error && <p role="alert">{error}</p>}
+          <div className="noPrint">
+            <Table head={head} rows={rows} />
+          </div>
+          <div className="printOnly">
+            {rows.map((row, i) => (
+              <dl key={i}>
+                {row.map(
+                  (v, j) =>
+                    v !== "" && (
+                      <div key={j}>
+                        <dt>{head[j]}</dt>
+                        <dd>{v}</dd>
+                      </div>
+                    ),
+                )}
+              </dl>
+            ))}
+          </div>
+          {child && type === "Summary" && <Comparison entries={list} />}
+        </section>
+      )}
     </>
   );
 }

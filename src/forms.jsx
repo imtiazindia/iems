@@ -17,8 +17,11 @@ import {
   pick,
   classroom,
   title,
+  iepAreas,
+  reportArea,
 } from "../shared";
 import { useApp, pretty, staffName } from "./state";
+import { baselineText } from "./iep-model";
 
 const yes = ["No", "Yes"],
   date = "date*|Date|date",
@@ -39,6 +42,7 @@ export const sections = {
     "gender",
     "section",
     "admissionDate|Admission date|date",
+    "enrolmentYear|Year of enrolment (if different or missing)|number",
   ],
   "Family and consent": [
     "guardian|Parent or guardian",
@@ -120,6 +124,16 @@ function schema(kind, app, d, original, c) {
   );
   const support = "support|Level of support";
   const shared = select("shared", "Share with family", yes);
+  const areaFields = [
+    select("area", "IEP section", [
+      ...iepAreas,
+      "Use assessment domain",
+      "Other area",
+    ]),
+    ...(d.area === "Other area" ? ["customArea*|Additional IEP section"] : []),
+    "subarea|Subarea or communication mode",
+  ];
+  const evaluation = "evaluationMethod|Type of evaluation";
   if (kind === "Profile" || kind === "Promote")
     return Object.entries(sections).flatMap(([k, v], i) => [
       "#" + k,
@@ -219,11 +233,34 @@ function schema(kind, app, d, original, c) {
       "priority|Areas for further assessment",
       "evidence|Evidence reference",
     ],
+    IEPPeriod: [
+      "cadence*|Review or meeting frequency",
+      "#Long-term goals",
+      "longStart*|Start date|date",
+      "longEnd*|End date|date",
+      "#Short-term goals",
+      "shortStart*|Start date|date",
+      "shortEnd*|End date|date",
+    ],
     Assessment: [
       date,
       select("stage", "Assessment stage", stages, true),
+      ...(d.stage !== "Baseline"
+        ? [
+            select(
+              "baseline",
+              "Linked baseline",
+              bases.map((e) => [
+                e.uid,
+                e.skill + " · " + e.domain + " · " + e.date,
+              ]),
+            ),
+          ]
+        : []),
       domain,
+      ...(d.stage === "Baseline" ? areaFields : []),
       "skill*|Skill indicator",
+      evaluation,
       select("measure", "Measurement", measures, true),
       ...(d.measure === "Qualitative" ? [] : ["score*|Score|number"]),
       "unit|Scale or maximum",
@@ -235,9 +272,12 @@ function schema(kind, app, d, original, c) {
       "due|Next assessment|date",
     ],
     IEP: [
-      ...(!original ? [link("baseline", "Generate from baseline", bases)] : []),
+      ...(!original || (original.previous && !original.baseline)
+        ? [link("baseline", "Generate from baseline", bases)]
+        : []),
       date,
       domain,
+      ...areaFields,
       "skill*|Target skill",
       "present*|Present level|area",
       "outcome*|Expected outcome|area",
@@ -252,9 +292,11 @@ function schema(kind, app, d, original, c) {
         : []),
       "#Individualised education plan",
       "background",
-      "strengths",
-      "longTerm|Long-term goal",
-      "shortTerm|Short-term goal",
+      "strengths|Areas of strength for this section|area",
+      "longTerm|Long-term goal|area",
+      "shortTerm|Short-term goal (defaults to expected outcome)|area",
+      "findings|Educator’s evaluation findings|area",
+      evaluation,
       "strategy|Teaching strategies",
       "accommodations",
       "resources",
@@ -306,6 +348,7 @@ function schema(kind, app, d, original, c) {
       "strategy",
       "performance",
       "score|Accuracy or score",
+      evaluation,
       support,
       "participation",
       notes,
@@ -313,6 +356,11 @@ function schema(kind, app, d, original, c) {
     ],
     Accommodation: [
       date,
+      select(
+        "goal",
+        "Related IEP goal",
+        goals.map((e) => [e.uid, e.skill + " · " + e.date]),
+      ),
       select("category", "Category", [
         "Instructional",
         "Assessment",
@@ -388,6 +436,7 @@ function schema(kind, app, d, original, c) {
               "Speech and language",
               "Occupational therapy",
               "Previous IEP",
+              "Signed IEP",
               "Evidence",
               "Photograph",
               "Consent",
@@ -435,6 +484,7 @@ function defaults(kind, app, child, source) {
       Programmes: { items: app.programmes.join("\n") },
       Document: {},
       Assessment: { ...common, stage: "Baseline", measure: measures[0] },
+      IEPPeriod: { ...common, cadence: "Quarterly" },
       Referral: { ...common, status: "New", priority: "Routine" },
       Session: {
         ...common,
@@ -511,14 +561,29 @@ export function Editor({ kind, child, source, initial, close }) {
   function update(k, v) {
     let delta = { [k]: v };
     const e = app.current.find((x) => x.uid === v);
-    if (k === "baseline" && e)
+    if (k === "stage" && v === "Baseline") delta.baseline = "";
+    if (
+      k === "domain" &&
+      ["Assessment", "IEP"].includes(kind) &&
+      (!d.area || d.area === reportArea(d.domain))
+    )
+      delta.area = iepAreas.includes(reportArea(v)) ? reportArea(v) : "";
+    if (k === "baseline" && e && kind === "Assessment")
+      Object.assign(delta, pick(e, "domain skill measure"), {
+        unit: e.unit || "",
+        score: "",
+      });
+    if (k === "baseline" && e && kind === "IEP")
       delta = {
         ...delta,
-        ...pick(e, "skill domain support"),
-        present: [e.score, e.measure, e.level, e.observations]
-          .filter(Boolean)
-          .join(" · "),
-        strengths: c.strengths || "",
+        ...pick(e, "skill domain"),
+        ...Object.fromEntries(
+          ["support", "area", "customArea", "subarea", "evaluationMethod"].map(
+            (key) => [key, e[key] || ""],
+          ),
+        ),
+        present: baselineText(e),
+        strengths: e.strengths || "",
         background: c.reason || "",
         input: c.concerns || "",
       };
@@ -716,15 +781,17 @@ export function Editor({ kind, child, source, initial, close }) {
         : "Register child"
       : kind === "Promote"
         ? "Promote to " + yearLabel(app.year + 1)
-        : kind === "Feedback"
-          ? "Share feedback"
-          : (source ? "Edit " : "New ") +
-            ({
-              IEP: "IEP goal",
-              Template: "checklist",
-              Screening: "screening",
-              Account: "account",
-            }[kind] || kind.toLowerCase());
+        : kind === "IEPPeriod"
+          ? "IEP dates and review frequency"
+          : kind === "Feedback"
+            ? "Share feedback"
+            : (source ? "Edit " : "New ") +
+              ({
+                IEP: "IEP goal",
+                Template: "checklist",
+                Screening: "screening",
+                Account: "account",
+              }[kind] || kind.toLowerCase());
   return (
     <Dialog heading={heading} close={close}>
       <form onSubmit={submit}>

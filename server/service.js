@@ -18,6 +18,8 @@ import {
   team,
   list,
   today,
+  validDay,
+  periodError,
 } from "../shared.js";
 import { seed } from "./seed.js";
 
@@ -284,10 +286,19 @@ export function service(secret, invite) {
         "Profile changed or unavailable. Refresh the page.",
       );
       requireKeys(d, "name grade admission dob");
-      check(
-        d.dob <= today() && /^\d{4}-\d{2}-\d{2}$/.test(d.dob),
-        "Check date of birth.",
-      );
+      if (d.enrolmentYear)
+        check(
+          /^\d{4}$/.test(d.enrolmentYear) &&
+            +d.enrolmentYear >= +d.dob.slice(0, 4) &&
+            +d.enrolmentYear <= y + 1,
+          "Check the year of enrolment.",
+        );
+      if (d.admissionDate)
+        check(
+          validDay(d.admissionDate) && d.admissionDate >= d.dob,
+          "Check the date of admission.",
+        );
+      check(d.dob <= today() && validDay(d.dob), "Check date of birth.");
       check(
         Array.isArray(d.programmes) && d.programmes.length,
         "Choose a programme.",
@@ -362,7 +373,7 @@ export function service(secret, invite) {
           const data = {
             ...pick(
               e,
-              "skill domain outcome criterion strategy progress programme owner",
+              "skill domain area customArea subarea outcome longTerm shortTerm criterion strategy resources accommodations progress programme owner evaluationMethod",
             ),
             previous: e.uid,
             status: "Draft",
@@ -433,7 +444,29 @@ export function service(secret, invite) {
       );
       if (k === "Referral") check(reader(p));
     }
-    if (!global) requireKeys(d, "date");
+    if (!global) check(validDay(d.date), "Check the record date.");
+    if (k === "IEPPeriod") {
+      const error = periodError(d);
+      check(!error, error);
+      requireKeys(d, "cadence");
+      if (!old)
+        check(
+          !(
+            await q(
+              "select 1 from entries where student=$1 and year=$2 and kind='IEPPeriod' limit 1",
+              [c.id, y],
+            )
+          ).length,
+          "Plan dates have already been set. Refresh to edit them.",
+        );
+    }
+    if (k === "Accommodation" && d.goal) {
+      const goal = await related(d.goal);
+      check(
+        goal.kind === "IEP" && goal.status === "Approved",
+        "Choose an approved goal for this child.",
+      );
+    }
     if (k === "Template" || k === "Programmes") {
       requireKeys(d, k === "Template" ? "name domain items scale" : "items");
       check(
@@ -465,6 +498,18 @@ export function service(secret, invite) {
     if (k === "Assessment") {
       requireKeys(d, "skill domain measure stage");
       check(stages.includes(d.stage) && measures.includes(d.measure));
+      if (d.baseline) {
+        const base = await related(d.baseline);
+        check(
+          d.stage !== "Baseline" &&
+            base.kind === "Assessment" &&
+            base.stage === "Baseline" &&
+            base.domain === d.domain &&
+            base.skill === d.skill &&
+            d.date >= base.date,
+          "The follow-up must match the child's baseline skill and domain and occur on or after it.",
+        );
+      }
       if (d.measure === "Qualitative") {
         requireKeys(d, "observations");
         delete d.score;
@@ -482,7 +527,7 @@ export function service(secret, invite) {
       requireKeys(d, "domain skill outcome present review criterion progress");
       check(goalStates.includes(d.progress));
       if (d.progress === "Discontinued") requireKeys(d, "justification");
-      if (!old) {
+      if (!old || (!old.baseline && old.previous && d.baseline)) {
         const a = await related(d.baseline);
         check(
           a.kind === "Assessment" && a.stage === "Baseline",

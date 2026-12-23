@@ -36,6 +36,7 @@ import {
   api,
 } from "./state";
 import { editablePlan } from "./plan";
+import { baselineText } from "./iep-model";
 import { Dialog, strip } from "./forms";
 
 export const modules = {
@@ -335,20 +336,25 @@ export function Detail({ record, close }) {
       <div className="actions">
         <button className="outline" onClick={() => window.print()}>
           <Printer size={17} />
-          Print / PDF
+          {k === "IEP" ? "Print goal" : "Print / PDF"}
         </button>
         {k === "IEP" && !classroom(me) && me.role !== "Family" && (
-          <button
-            className="outline"
-            onClick={() =>
-              editablePlan(c, e, staffName(people, e.author)).catch((err) =>
-                fail(err.message),
-              )
-            }
-          >
-            <Download size={17} />
-            Editable IEP
-          </button>
+          <>
+            <button
+              className="outline"
+              onClick={() =>
+                editablePlan(c, e, staffName(people, e.author)).catch((err) =>
+                  fail(err.message),
+                )
+              }
+            >
+              <Download size={17} />
+              Editable goal
+            </button>
+            <button className="outline" onClick={() => go("Reports", c.id)}>
+              Full IEP
+            </button>
+          </>
         )}
         {c && me.role !== "Family" && (
           <button
@@ -374,7 +380,11 @@ export function Detail({ record, close }) {
             <button
               onClick={() =>
                 edit("Assessment", c, null, {
-                  ...strip(e),
+                  domain: e.domain,
+                  skill: e.skill,
+                  measure: e.measure,
+                  unit: e.unit || "",
+                  baseline: e.stage === "Baseline" ? e.uid : e.baseline || "",
                   date: today(),
                   stage: stages[stages.indexOf(e.stage) + 1],
                   score: "",
@@ -393,8 +403,13 @@ export function Detail({ record, close }) {
                 baseline: e.uid,
                 skill: e.skill,
                 domain: e.domain,
-                present: [e.score, e.measure, e.observations].join(" "),
-                strengths: c.strengths || "",
+                present: baselineText(e),
+                support: e.support || "",
+                strengths: e.strengths || "",
+                area: e.area || "",
+                subarea: e.subarea || "",
+                customArea: e.customArea || "",
+                evaluationMethod: e.evaluationMethod || "",
                 background: c.reason || "",
                 input: c.concerns || "",
               })
@@ -646,6 +661,11 @@ export function Profile({ child: c }) {
               </button>
             )}
           </>
+        )}
+        {!classroom(me) && (
+          <button className="outline" onClick={() => go("Reports", c.id)}>
+            Full IEP
+          </button>
         )}
         <button onClick={() => window.print()}>
           <Printer size={18} />

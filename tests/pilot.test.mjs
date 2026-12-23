@@ -119,6 +119,65 @@ test("Fictional pilot lifecycle and permissions", async (t) => {
     }),
   );
   await admin("save", approve);
+  const dates = {
+    date: today(),
+    longStart: year + "-04-01",
+    longEnd: year + 1 + "-03-31",
+    shortStart: year + "-07-01",
+    shortEnd: year + "-09-30",
+    cadence: "Quarterly",
+  };
+  await assert.rejects(
+    () => save("IEPPeriod", { ...dates, shortStart: year - 1 + "-07-01" }),
+    /within/,
+  );
+  const { uid: period } = await save("IEPPeriod", dates);
+  await assert.rejects(() => save("IEPPeriod", dates), /already been set/);
+  const currentPeriod = { uid: period, seq: (await find(period)).seq };
+  await save("IEPPeriod", { ...dates, cadence: "Monthly" }, currentPeriod);
+  await assert.rejects(
+    () => save("IEPPeriod", dates, currentPeriod),
+    /Record changed/,
+  );
+  assert.equal((await find(period)).cadence, "Monthly");
+  const followUp = {
+    date: today(),
+    ...data,
+    stage: "Midline",
+    baseline,
+    score: "80",
+  };
+  await assert.rejects(
+    () => save("Assessment", { ...followUp, skill: "Other" }),
+    /baseline skill/,
+  );
+  await assert.rejects(
+    () => admin("save", { kind: "Assessment", id: 1, data: followUp }),
+    /Linked record/,
+  );
+  await save("Assessment", followUp);
+  await save("Accommodation", {
+    goal: uid,
+    status: "In use",
+    strategy: "Word bank",
+  });
+  await assert.rejects(
+    () =>
+      save("Accommodation", {
+        goal: baseline,
+        status: "In use",
+        strategy: "Word bank",
+      }),
+    /approved goal/,
+  );
+  for (const user of [parent, teacher]) {
+    await assert.rejects(() =>
+      user("save", { kind: "IEPPeriod", id: 1, data: dates }),
+    );
+    assert.ok(
+      !(await user("state")).entries.some((e) => e.kind === "IEPPeriod"),
+    );
+  }
   await save("Session", {
     goal: uid,
     activity: "Practice",

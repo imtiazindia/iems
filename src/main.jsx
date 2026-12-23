@@ -364,7 +364,7 @@ function Staff({ logout, refresh, page, childId }) {
             )
           ) : page === "Reports" ? (
             <Suspense fallback={<p>Loading reports…</p>}>
-              <Reports />
+              <Reports initialChild={child} />
             </Suspense>
           ) : page === "Administration" ? (
             <Administration />

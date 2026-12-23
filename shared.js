@@ -105,6 +105,7 @@ export const kinds = [
   "Screening",
   "Assessment",
   "IEP",
+  "IEPPeriod",
   "Plan",
   "Session",
   "Accommodation",
@@ -113,6 +114,41 @@ export const kinds = [
   "Counselling",
   "Programmes",
 ];
+export const iepAreas = [
+  "Oral language",
+  "Reading and comprehension",
+  "Spelling",
+  "Written expression",
+  "Mathematics",
+  "Behaviour",
+];
+export function reportArea(domain) {
+  if (["Receptive language", "Expressive language"].includes(domain))
+    return iepAreas[0];
+  if (domain === "Numeracy") return iepAreas[4];
+  if (domain === "Behaviour and task engagement") return iepAreas[5];
+  return domain;
+}
+export function validDay(value) {
+  return (
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value
+  );
+}
+export function periodError(d) {
+  for (const [start, end, label] of [
+    ["longStart", "longEnd", "Long-term"],
+    ["shortStart", "shortEnd", "Short-term"],
+  ]) {
+    if (!validDay(d[start]) || !validDay(d[end]))
+      return label + " dates are required.";
+    if (d[end] < d[start]) return label + " end date must follow the start.";
+  }
+  if (d.shortStart < d.longStart || d.shortEnd > d.longEnd)
+    return "Keep the short-term period within the long-term period.";
+}
 export function allowed(p, kind) {
   if (p.role === "School Head") return false;
   if (kind === "Counselling") return clinician(p);
