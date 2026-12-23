@@ -12,13 +12,19 @@ Select an approved goal to review evidence, criteria, strengths, supports and th
 
 Use **Log session** for an attended individual session today. Choose the goal, setting, score when applicable and an observation. The author can correct their latest quick observation that day. A correction adds a version. Use the full **Sessions** tab for other dates, groups, absences or additional detail. Earlier years are read-only. The existing **Full IEP** action opens the printable document.
 
+## Assessment-based proposals
+
+Open **IEP proposal** from the child overview. See the [role-by-role review checklist](proposal-review.md). The administrator and the assigned special educator with clinical access can draft goals. Only the administrator can activate or deny the complete proposal. Original reports and private decision history stay separate from the printable plan. Enter only classroom-appropriate teaching guidance because findings prefill the editable strategy.
+
+The proposal is separate from the manual single-goal workflow below. Its status appears on the child overview and in reminders. Pending proposals stay out of both print modes and dashboard goal totals. Approval publishes all selected goals together. Existing goal IDs keep their linked sessions. Other goals remain unchanged.
+
 ## Check a plan
 
 1. Choose the academic year. Open **Reports → Individualised education plan**. The **IEP review list** checks the latest working versions for children you can access. Filter by status or search by name, ID, class or educator. A child with no goals may still be under assessment. The unapproved count includes drafts, returned goals and submissions awaiting a decision.
 2. Select a child or use **Children → child → Full IEP**. Confirm their ID. The report opens with the latest approved version of each goal. Choose **Working copy** to review draft revisions. Expand the items to review before signing. An item can list several missing fields.
 3. In the profile, check the date of birth, class, guardian, enrolment and team assignments. In **Plan dates**, enter the review frequency and both periods. Confirm or change the quarterly suggestion. The short period must fit inside the long one.
 4. Under **Assessments**, add a baseline for a specific skill. Choose the IEP section, subarea or communication mode, strengths, measurement, support and evaluation method. Open the baseline and choose **Generate IEP**. Check the copied present level against the actual assessment.
-5. The educator writes a long-term aim and an observable short-term outcome. Include the setting, support, measurement criterion, review date, strategies, materials and accommodations. State explicitly if no accommodations are needed. Submit the goal for review. An administrator or department head reviews and approves or returns that saved version.
+5. The educator writes a long-term aim and an observable short-term outcome. Include the setting, support, measurement criterion, review date, strategies, materials and accommodations. State explicitly if no accommodations are needed. Submit the goal for review. The administrator acting as HoD reviews and approves or returns that saved version.
 6. Link sessions and accommodations to their goal. Record midline and endline assessments from the assessment detail so the baseline link carries through. Check the skill, scale, observation date, method and conditions before saving. Record only observations suitable for the IEP in fields that feed the report.
 7. Reopen **Full IEP**. Verify dated evidence against source records. Check the goal status, interpretation, family input and next steps with the team. Use **Goal records and evidence** to inspect the underlying goal. **Editable goal** retains the individual record, including programme, frequency, owner, input and recommendations where entered.
 8. Resolve missing items and unapproved revisions before signing. Print from the approved view with A4 portrait selected. Disable browser headers and footers if they add a URL. Sign and date the three lines manually. Upload a scan using the **Signed IEP** category in the child's documents. Retain the signed file for each review.
@@ -38,7 +44,7 @@ Use **Log session** for an attended individual session today. Choose the goal, s
 | Evaluation type | Explicit methods from the goal, baseline, comparable stages and selected sessions. The report lists them by goal and again by area. A percentage score alone cannot identify an evaluation method. |
 | Strategies and materials used | Goal strategy and resources plus distinct strategies recorded in attended sessions. Confirm planned materials were actually used before signing. |
 | Accommodations given | Goal accommodation text and explicitly linked accommodations marked **In use**. Review the goal text for actual implementation. Unlinked recommendations stay in the original records. |
-| Team members, signature and date | Names for the parent, academic coordinator and special educator. Blank signature and date columns. A saved approval is a decision on a goal. It does not sign the document. |
+| Team members, signature and date | Names for the parent, academic coordinator and special educator. Blank signature and date columns. A saved approval activates one or more goals. It does not sign the document. |
 
 ## Evidence and approval boundaries
 

@@ -13,7 +13,7 @@ import {
 import {
   today,
   allowed,
-  lead,
+  clinicalAccess,
   classroom,
   specialist,
   clinician,
@@ -32,8 +32,9 @@ import {
   Avatar,
   Heading,
   Empty,
-  api,
+  downloadFile,
 } from "./state";
+import Proposal from "./proposal";
 import ChildOverview from "./child-overview";
 import { editablePlan } from "./plan";
 import { baselineText } from "./iep-model";
@@ -312,25 +313,28 @@ export function Detail({ record, close }) {
             rows={list(e.items).map((s, i) => [s, e.answers[i] || "Pending"])}
           />
         )}
-        {active && k === "IEP" && e.status === "In review" && lead(me) && (
-          <div className="noPrint stack">
-            <label>
-              Review comments
-              <textarea
-                value={decision}
-                onChange={(ev) => comment(ev.target.value)}
-              />
-            </label>
-            <div className="row">
-              <button onClick={() => decide("Approved")}>
-                <Check /> Approve
-              </button>
-              <button className="outline" onClick={() => decide("Returned")}>
-                Return for revision
-              </button>
+        {active &&
+          k === "IEP" &&
+          e.status === "In review" &&
+          me.role === "Administrator" && (
+            <div className="noPrint stack">
+              <label>
+                Review comments
+                <textarea
+                  value={decision}
+                  onChange={(ev) => comment(ev.target.value)}
+                />
+              </label>
+              <div className="row">
+                <button onClick={() => decide("Approved")}>
+                  <Check /> Approve
+                </button>
+                <button className="outline" onClick={() => decide("Returned")}>
+                  Return for revision
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
         {error && <p role="alert">{error}</p>}
       </div>
       <div className="actions">
@@ -592,11 +596,7 @@ function Documents({ c }) {
   const [error, set] = useState("");
   async function download(f) {
     try {
-      const { data } = await api("download", { file: f.id, year });
-      const a = document.createElement("a");
-      a.download = f.filename;
-      a.href = "data:application/octet-stream;base64," + data;
-      a.click();
+      await downloadFile(f, year);
     } catch (e) {
       set(e.message);
     }
@@ -626,6 +626,13 @@ function Documents({ c }) {
 }
 export function Profile({ child: c }) {
   const { me, go, current, detail } = useApp();
+  const [proposing, showProposal] = useState(false);
+  function switchView(value) {
+    showProposal(value);
+    window.scrollTo(0, 0);
+  }
+  if (proposing && clinicalAccess(me, c))
+    return <Proposal child={c} close={() => switchView(false)} />;
   const entries = current.filter((e) => e.student === c.id),
     goals = entries.filter((e) => e.kind === "IEP"),
     sessions = entries.filter((e) => e.kind === "Session");
@@ -641,7 +648,7 @@ export function Profile({ child: c }) {
         Children
       </button>
       {!classroom(me) ? (
-        <ChildOverview child={c} />
+        <ChildOverview child={c} onProposal={() => switchView(true)} />
       ) : (
         <Heading
           name={c.name}

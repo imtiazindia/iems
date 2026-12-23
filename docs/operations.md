@@ -28,7 +28,7 @@ See server/schema.sql. Student identity persists through annual profiles. Assign
 
 ## Deployment
 
-Use PowerShell 7, AWS CLI v2 and Node 24. Confirm the target account. The region is ap-south-1. Keep the DPAPI-protected Windows credentials in LocalAppData/IEMS private. Do not run fresh bootstrap against an existing deployment with missing credentials.
+Use PowerShell 7, AWS CLI v2 and Node 24. Confirm the target account. Use only ap-south-1. Keep tests, standby, recovery, logs, documents, inference, backups and all application data in India. Never route or replicate IEMS outside India. Keep the DPAPI-protected Windows credentials in LocalAppData/IEMS private. Do not run fresh bootstrap against an existing deployment with missing credentials.
 
 1. Run `npm ci` and `npm test`. For a new deployment review the default VPC, database class and subnet configuration. Run `./infra/database.ps1` and wait for iems-db. Run `./infra/web.ps1` and wait for iems-web.
 2. In the same private folder provide pilot.json with nine distinct four-digit strings. Order is administrator, special educator, class teacher, counsellor, resource teacher, coordinator, starting parent PIN, second class teacher and third class teacher. Reserve twelve consecutive PINs from the starting parent PIN. Only an empty database is seeded. Changes to this file do not reset existing accounts.
@@ -57,7 +57,7 @@ flowchart LR
  Meetings --> Review
 ```
 
-Start training with a shared fictional profile. Use the [IEP review guide](iep.md) to confirm the full document, its sources and the signed copy. Have an educator register a child, finish a screening and compare stages. Ask the department head to return a draft, approve a corrected version and inspect the audit log. Have a teacher record classroom support. Have a parent confirm access to only their family and submit feedback. Compare dashboard totals and exports, time session entry and practise year rollover. Avoid submitting private information in public issues.
+Start training with a shared fictional profile. Use the [IEP review guide](iep.md) to confirm the full document, its sources and the signed copy. Have an educator register a child, finish a screening and compare stages. Ask the administrator acting as HoD to return a draft, approve a corrected version and inspect the audit log. Have a teacher record classroom support. Have a parent confirm access to only their family and submit feedback. Compare dashboard totals and exports, time session entry and practise year rollover. Avoid submitting private information in public issues.
 
 Before live records, replace the shared link and PIN scheme with individual identity verification. Complete an access and privacy review, confirm Indian data protection requirements with the school's reviewer, verify consent, establish retention and erasure procedures, scan attachments and rehearse managed database recovery. Agree on ownership, hosting access, response times, fees, release responsibilities and exit support in writing. Suggested operations include daily backup checks, monthly dependency maintenance, account review at staff changes and quarterly recovery exercises.
 

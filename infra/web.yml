@@ -2,6 +2,8 @@ AWSTemplateFormatVersion: '2010-09-09'
 Parameters:
   Host:
     Type: String
+    AllowedPattern: '^[a-zA-Z0-9.-]+\.ap-south-1\.rds\.amazonaws\.com$'
+    ConstraintDescription: Use an IEMS database in Mumbai.
   Client:
     Type: String
   Subnets:
@@ -15,6 +17,11 @@ Parameters:
   Invite:
     Type: String
     NoEcho: true
+Rules:
+  MumbaiOnly:
+    Assertions:
+      - Assert: !Equals [!Ref 'AWS::Region', 'ap-south-1']
+        AssertDescription: IEMS can only run in Mumbai, India.
 Resources:
   Role:
     Type: AWS::IAM::Role

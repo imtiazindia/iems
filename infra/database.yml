@@ -7,6 +7,11 @@ Parameters:
   Password:
     Type: String
     NoEcho: true
+Rules:
+  MumbaiOnly:
+    Assertions:
+      - Assert: !Equals [!Ref 'AWS::Region', 'ap-south-1']
+        AssertDescription: IEMS databases can only run in Mumbai, India.
 Resources:
   Client:
     Type: AWS::EC2::SecurityGroup

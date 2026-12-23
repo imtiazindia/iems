@@ -1,0 +1,220 @@
+.proposal {
+  --teal: #00766b;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  container: proposal / inline-size;
+  overflow-wrap: anywhere;
+  color: #122545;
+}
+.proposal * {
+  min-width: 0;
+}
+.proposal header,
+.proposal .paper {
+  background: white;
+  border: 1px solid #d9e4f2;
+  border-radius: 16px;
+  padding: clamp(15px, 2vw, 26px);
+}
+.proposal header {
+  margin: 12px 0 18px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.proposal header span {
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--teal);
+  background: #e1f5f0;
+  padding: 7px 13px;
+  border-radius: 20px;
+}
+.proposal h1 {
+  font-size: 1.6rem;
+  margin-bottom: 5px;
+}
+.proposal h2 {
+  font-size: 1.17rem;
+}
+.proposal p,
+.proposal small {
+  font-size: 0.93rem;
+  line-height: 1.53;
+  color: #475e7c;
+  white-space: pre-line;
+}
+.proposal fieldset {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.proposalGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 18px;
+}
+.proposal .paper,
+.proposal .source,
+.proposal .sheetFields,
+.proposalSources,
+.moreFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
+}
+.proposal .source + .source {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.proposal .source {
+  gap: 10px;
+}
+.proposal .restricted,
+.proposalSources {
+  background: #f3efff;
+  color: #6746ac;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+}
+.proposalSources {
+  background: #edf3ff;
+  gap: 9px;
+}
+.proposal summary + .proposalSources,
+.proposal .moreFields {
+  margin-top: 12px;
+}
+.proposal button,
+.proposal summary {
+  font-size: 0.93rem;
+  min-height: 44px;
+  max-width: 100%;
+}
+.proposal summary {
+  align-content: center;
+}
+.proposal button.link {
+  color: var(--teal);
+  overflow-wrap: anywhere;
+}
+.proposal .spread {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.proposal .outline.deny,
+.proposal .proposalError {
+  color: #a72b33;
+  border: 1px solid #ffb7be;
+}
+.proposal .proposalError {
+  position: sticky;
+  bottom: 10px;
+  padding: 14px;
+  background: #fff4f4;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.proposal label {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  font-weight: 610;
+  font-size: 0.92rem;
+}
+.proposal label.choice {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  cursor: pointer;
+  min-height: 44px;
+  gap: 9px;
+}
+.proposal .choice input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0;
+}
+.proposal .choice small {
+  display: block;
+  font-weight: 450;
+  font-size: 0.88rem;
+  margin-top: 3px;
+}
+.proposal :is(input:not([type="checkbox"]), select, textarea) {
+  max-width: 100%;
+  min-height: 44px;
+  font-size: max(16px, 0.91rem);
+  line-height: 1.45;
+  padding: 10px;
+  resize: vertical;
+}
+.proposal textarea {
+  field-sizing: content;
+  min-height: 5rem;
+  max-height: 18rem;
+}
+.proposal .overline {
+  color: var(--teal);
+  font-size: 0.81rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.proposal .draftPaper {
+  max-width: 820px;
+  margin: auto;
+}
+.proposal .decisionActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.proposal .decisionActions button {
+  flex: 1 1 auto;
+}
+.proposal dl div {
+  margin-top: 12px;
+}
+.proposal dt {
+  font-size: 0.86rem;
+  font-weight: 620;
+}
+.proposal dd {
+  white-space: pre-line;
+}
+.proposal > details.paper {
+  display: block;
+  margin-top: 16px;
+  padding-block: 10px;
+}
+.proposal > details p {
+  padding: 0.55rem 0;
+}
+@container proposal (max-width:770px) {
+  .proposalGrid {
+    grid-template-columns: 1fr;
+  }
+}
+@container proposal (min-width:600px) {
+  .moreFields {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@container proposal (max-width:400px) {
+  .proposal .decisionActions button.link {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  .proposal h1 {
+    font-size: 1.35rem;
+  }
+  .proposal .paper {
+    padding: 14px;
+  }
+  .proposal .decisionActions button {
+    padding-inline: 9px;
+  }
+}

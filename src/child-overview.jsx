@@ -740,8 +740,9 @@ function QuickSession({ goal: o, c, existing, done }) {
     </form>
   );
 }
-export default function ChildOverview({ child: c }) {
-  const { me, current, people, writable, edit, go } = useApp();
+export default function ChildOverview({ child: c, onProposal }) {
+  const { me, current, people, writable, edit, go, proposals } = useApp();
+  const stage = proposals.find((item) => item.student === c.id)?.status;
   const [panel, open] = useState(""),
     [id, choose] = useState(""),
     [logging, log] = useState(false),
@@ -814,6 +815,12 @@ export default function ChildOverview({ child: c }) {
               {!goal && (
                 <Action icon={Users} onClick={() => toggle("team")}>
                   Team & plan
+                </Action>
+              )}
+              {!goal && permitted && (writable || stage) && (
+                <Action icon={NotebookPen} onClick={onProposal}>
+                  IEP proposal
+                  {["Draft", "In review"].includes(stage) && " · " + stage}
                 </Action>
               )}
               {canLog &&

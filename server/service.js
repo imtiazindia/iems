@@ -25,6 +25,7 @@ import {
   clinicalRoles,
   restrictedDocuments,
 } from "../shared.js";
+import { proposalAction, validateCounts } from "./proposals.js";
 import { seed } from "./seed.js";
 
 export class InputError extends Error {}
@@ -191,6 +192,10 @@ export function service(secret, invite) {
     const ids = children.map((c) => c.id);
     const byChild = new Map(children.map((child) => [child.id, child]));
     const c = byChild.get(b.id);
+    if (action === "iepProposal") {
+      check(c && clinicalAccess(p, c));
+      return proposalAction({ q, check, audit, p, c, b, admin });
+    }
     if (action === "clinical") {
       check(c && clinicalAccess(p, c));
       await audit("Viewed clinical profile", c.id + " / " + y);
@@ -199,7 +204,7 @@ export function service(secret, invite) {
     if (action === "state") {
       const entries = (
         await q(
-          "select e.*, p.role as author_role from entries e left join people p on p.id=e.author where (e.year=$1 and e.student=any($2::int[])) or e.student is null order by e.seq",
+          "select e.*, p.role as author_role from entries e left join people p on p.id=e.author where ((e.year=$1 and e.student=any($2::int[])) or e.student is null) and e.kind <> 'IEPProposal' order by e.seq",
           [y, ids],
         )
       ).map((row) =>
@@ -221,6 +226,17 @@ export function service(secret, invite) {
         )
       ).filter((f) => canFile(p, f.category, byChild.get(f.student)));
       return {
+        proposals: await q(
+          `select distinct on (student) student, data->>'status' as status
+          from entries where kind='IEPProposal' and year=$1 and student=any($2::int[])
+          order by student,seq desc`,
+          [
+            y,
+            children
+              .filter((child) => clinicalAccess(p, child))
+              .map((child) => child.id),
+          ],
+        ),
         me: cleanPerson(p),
         year: y,
         years: [...new Set([year, ...profiles.map((x) => x.year)])].sort(
@@ -611,17 +627,7 @@ export function service(secret, invite) {
     if (k === "IEP") {
       requireKeys(d, "domain skill outcome present review criterion progress");
       check(goalStates.includes(d.progress));
-      if (d.attempts || d.targetCount || d.targetChecks) {
-        const positive = (n) =>
-          typeof n === "string" && /^[1-9][0-9]{0,2}$/.test(n);
-        check(
-          positive(d.attempts) &&
-            positive(d.targetCount) &&
-            +d.targetCount <= +d.attempts &&
-            (!d.targetChecks || positive(d.targetChecks)),
-          "Enter whole numbers from 1 to 999. The target must fit the number of opportunities.",
-        );
-      }
+      validateCounts(d, check);
       if (d.progress === "Discontinued") requireKeys(d, "justification");
       if (!old || (!old.baseline && old.previous && d.baseline)) {
         const a = await related(d.baseline);
@@ -632,7 +638,7 @@ export function service(secret, invite) {
       } else check(old.baseline === d.baseline);
       if (["Approved", "Returned"].includes(d.status)) {
         check(
-          lead(p) && old?.status === "In review",
+          admin && old?.status === "In review",
           "Submit for review before a decision.",
         );
         const proposed = (o) =>

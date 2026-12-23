@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-$env:AWS_DEFAULT_REGION='ap-south-1'
+$region='ap-south-1'
 $path="$env:LOCALAPPDATA\IEMS"
 function Get-IemsSecret($name){
  if (!(Test-Path "$path\$name.xml")) {
@@ -8,7 +8,7 @@ function Get-IemsSecret($name){
  return [Net.NetworkCredential]::new('',(Import-Clixml "$path\$name.xml")).Password
 }
 $db=@{}
-(aws cloudformation describe-stacks --stack-name iems-db --query 'Stacks[0].Outputs' | ConvertFrom-Json) | ForEach-Object {$db[$_.OutputKey]=$_.OutputValue}
+(aws cloudformation describe-stacks --region $region --stack-name iems-db --query 'Stacks[0].Outputs' | ConvertFrom-Json) | ForEach-Object {$db[$_.OutputKey]=$_.OutputValue}
 if (!$db.Host){throw 'Database not ready'}
-aws cloudformation deploy --stack-name iems-web --template-file infra/web.yml --parameter-overrides "Host=$($db.Host)" "Client=$($db.Client)" "Subnets=$($db.Subnets)" "Password=$(Get-IemsSecret app)" "Key=$(Get-IemsSecret key)" "Invite=$(Get-IemsSecret invite)" --capabilities CAPABILITY_IAM --no-fail-on-empty-changes
+aws cloudformation deploy --region $region --stack-name iems-web --template-file infra/web.yml --parameter-overrides "Host=$($db.Host)" "Client=$($db.Client)" "Subnets=$($db.Subnets)" "Password=$(Get-IemsSecret app)" "Key=$(Get-IemsSecret key)" "Invite=$(Get-IemsSecret invite)" --capabilities CAPABILITY_IAM --no-fail-on-empty-changes
 if ($LASTEXITCODE) {throw 'Web deployment failed'}

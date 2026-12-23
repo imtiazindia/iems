@@ -33,10 +33,18 @@ export const specialist = (p) =>
 export const clinicalFields =
   "diagnosis disabilityClassification severity severityScope associatedDifficulties assessmentDate medical previous therapy milestones";
 export const restrictedDocuments = [
+  "External assessment",
   "Medical",
   "Psychological",
   "Speech and language",
   "Occupational therapy",
+];
+export const assessmentDocuments = [
+  ...restrictedDocuments,
+  "Academic",
+  "Previous IEP",
+  "Evidence",
+  "Other",
 ];
 export const clinicalRoles = ["Special Educator"];
 export function clinicalAccess(person, child) {

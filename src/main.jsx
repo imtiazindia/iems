@@ -82,46 +82,86 @@ function Login({ refresh, error }) {
   const [pin, set] = useState(""),
     [message, fail] = useState(error),
     [loading, wait] = useState(false);
-  async function login(e) {
-    e.preventDefault();
+  const input = React.useRef(null);
+  const verifying = React.useRef(false);
+
+  async function enter(value) {
+    if (verifying.current) return;
+    const digits = value.replace(/\D/g, "").slice(0, 4);
+    set(digits);
+    fail("");
+    if (digits.length !== 4) return;
+    verifying.current = true;
     wait(true);
     try {
-      await api("login", { pin, invite: sessionStorage.getItem("pilot") });
-      await refresh(year);
+      await api("login", {
+        pin: digits,
+        invite: sessionStorage.getItem("pilot"),
+      });
+      await refresh(year, true, true);
     } catch (e) {
-      fail(e.message);
-      set("");
+      fail(
+        e.message === "Incorrect or inactive PIN."
+          ? "Incorrect PIN. Please try again."
+          : e.message,
+      );
+      input.current?.focus();
     } finally {
+      set("");
       wait(false);
+      verifying.current = false;
     }
   }
   return (
     <main className="login">
-      <form className="panel stack" onSubmit={login}>
+      <form className="panel stack" onSubmit={(e) => e.preventDefault()}>
         <Brand />
         <div>
           <h1>Welcome to IEMS</h1>
           <p>{school}</p>
         </div>
-        <label>
-          Enter your PIN
-          <input
-            type="password"
-            placeholder="••••"
-            autoFocus
-            autoComplete="off"
-            inputMode="numeric"
-            pattern="[0-9]{4}"
-            maxLength={4}
-            required
-            value={pin}
-            onChange={(e) => set(e.target.value.replace(/\D/g, ""))}
-          />
-        </label>
-        {message && <p role="alert">{message}</p>}
-        <button disabled={loading}>
-          {loading ? "Signing in…" : "Sign in"} <ArrowRight size={19} />
-        </button>
+        <div className="pinEntry">
+          <label htmlFor="pin">Enter your PIN</label>
+          <div className="pinBoxes">
+            {[0, 1, 2, 3].map((i) => (
+              <span
+                key={i}
+                aria-hidden="true"
+                className={pin.length === i ? "nextDigit" : ""}
+              >
+                {i < pin.length ? "●" : ""}
+              </span>
+            ))}
+            <input
+              id="pin"
+              ref={input}
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              autoFocus
+              aria-describedby="pinHint"
+              aria-invalid={!!message}
+              aria-busy={loading}
+              onPaste={(e) => {
+                e.preventDefault();
+                const value = e.clipboardData.getData("text/plain").trim();
+                if (/^\d{4}$/.test(value)) enter(value);
+                else if (!verifying.current) fail("Paste exactly four digits.");
+              }}
+              value={pin}
+              onChange={(e) => enter(e.target.value)}
+            />
+          </div>
+          <p
+            id="pinHint"
+            role="status"
+            className={message ? "pinError" : loading ? "checking" : ""}
+          >
+            {loading
+              ? "Checking PIN…"
+              : message || "You’ll sign in after the fourth digit."}
+          </p>
+        </div>
         <small>School pilot · Use fictional records only</small>
       </form>
     </main>
@@ -390,13 +430,14 @@ function App() {
     show(null);
     window.scrollTo(0, 0);
   }
-  async function refresh(y, reset = true) {
+  async function refresh(y, reset = true, propagate = false) {
     try {
       const next = await api("state", { year: y });
       set(next);
       if (reset || next.signedOut)
         go(classroom(next.me || {}) ? "Children" : "Overview");
     } catch (e) {
+      if (propagate) throw e;
       if (!data) set({ signedOut: true, error: e.message });
       else toast(e.message);
     }
@@ -467,7 +508,7 @@ function App() {
     programmes: current.some((r) => r.kind === "Programmes")
       ? list(current.find((r) => r.kind === "Programmes").items)
       : programmes,
-    tasks: reminders(data.children, current),
+    tasks: reminders(data.children, current, data.proposals),
     go,
     edit,
     detail,

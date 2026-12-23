@@ -40,12 +40,24 @@ export async function api(action, data = {}) {
   }
   return result;
 }
-export function reminders(children, current) {
+export async function downloadFile(file, year) {
+  const { data } = await api("download", { file: file.id, year });
+  const a = document.createElement("a");
+  a.download = file.filename;
+  a.href = "data:application/octet-stream;base64," + data;
+  a.click();
+}
+export function reminders(children, current, proposals = []) {
   const tasks = [];
   for (const c of children) {
     const rows = current.filter((e) => e.student === c.id);
     const add = (task, date, e) => tasks.push({ c, task, date, e });
-    if (!rows.some((e) => e.kind === "Assessment" && e.stage === "Baseline"))
+    const proposal = proposals.find((item) => item.student === c.id);
+    if (proposal?.status === "In review") add("IEP proposal in review");
+    else if (proposal?.status === "Draft") add("Complete IEP proposal");
+    else if (
+      !rows.some((e) => e.kind === "Assessment" && e.stage === "Baseline")
+    )
       add("Record baseline", c.admissionDate);
     else if (!rows.some((e) => e.kind === "IEP")) add("Prepare IEP");
     for (const e of rows) {
