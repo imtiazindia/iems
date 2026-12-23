@@ -74,9 +74,22 @@ export function Create({ kind, child }) {
 }
 function Tabs({ items, tab, set }) {
   return (
-    <div className="tabs">
+    <div className={items.length > 3 ? "tabs sections" : "tabs"}>
+      {items.length > 3 && (
+        <label>
+          Child records
+          <select value={tab} onChange={(ev) => set(ev.target.value)}>
+            {items.map((k) => (
+              <option value={k} key={k}>
+                {label(k)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {items.map((k) => (
         <button
+          aria-pressed={tab === k}
           className={tab === k ? "selected" : ""}
           key={k}
           onClick={() => set(k)}
@@ -445,7 +458,8 @@ export function Directory() {
           <Search size={20} />
           <input
             type="search"
-            placeholder="Search by name, ID, grade or programme"
+            placeholder="Search children"
+            aria-label="Search by name, ID, grade or programme"
             value={query}
             onChange={(e) => set(e.target.value)}
           />

@@ -11,6 +11,15 @@ import {
 import { today, specialist, year } from "../shared";
 import { useApp, Heading, fmt, Avatar, Table, Empty } from "./state";
 function Trend({ sessions }) {
+  const panel = React.useRef(null);
+  const [width, resize] = useState(675);
+  React.useLayoutEffect(() => {
+    const observer = new ResizeObserver(([entry]) =>
+      resize(Math.floor(entry.contentRect.width)),
+    );
+    observer.observe(panel.current);
+    return () => observer.disconnect();
+  }, []);
   const [n, set] = useState(6),
     { year: y } = useApp();
   const end = y === year ? new Date(today()) : new Date(y + 1, 2, 1);
@@ -33,8 +42,13 @@ function Trend({ sessions }) {
     1,
     Math.ceil(Math.max(...data.map((d) => d.value)) / 5),
   );
+  const narrow = width < 540;
+  const canvas = narrow ? Math.max(225, width) : 675;
+  const start = narrow ? 42 : 80,
+    xEnd = canvas - (narrow ? 21 : 60);
+  const sparse = n === 12 && width < 490;
   const pts = data.map((d, i) => [
-    80 + (535 * i) / (n - 1),
+    start + ((xEnd - start) * i) / (n - 1),
     219 - (d.value * 40) / step,
   ]);
   const path = pts.reduce((p, [x, y], i) => {
@@ -44,7 +58,7 @@ function Trend({ sessions }) {
     return p + " C" + mid + " " + py + " " + mid + " " + y + " " + x + " " + y;
   }, "");
   return (
-    <section className="panel trend">
+    <section className="panel trend" ref={panel}>
       <div className="spread">
         <h2>Intervention sessions</h2>
         <select
@@ -60,8 +74,8 @@ function Trend({ sessions }) {
         </select>
       </div>
       <svg
-        className="chart"
-        viewBox="0 0 675 260"
+        className={narrow ? "chart narrowChart" : "chart"}
+        viewBox={`0 0 ${canvas} 260`}
         role="img"
         aria-label={data
           .map((d) => d.label + " " + d.value + " sessions")
@@ -75,21 +89,26 @@ function Trend({ sessions }) {
         </defs>
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <g key={i}>
-            <path d={"M60 " + (219 - i * 40) + " H655"} stroke="#dce4ee" />
-            <text x="45" y={224 - i * 40} textAnchor="end">
+            <path
+              d={`M${start - 10} ${219 - i * 40} H${canvas - 10}`}
+              stroke="#dce4ee"
+            />
+            <text x={start - 14} y={224 - i * 40} textAnchor="end">
               {i * step}
             </text>
           </g>
         ))}
-        <text transform="translate(13 150) rotate(-90)">Sessions</text>
-        <path d={path + " V219 H80 Z"} fill="url(#wash)" />
+        {!narrow && (
+          <text transform="translate(13 150) rotate(-90)">Sessions</text>
+        )}
+        <path d={path + " V219 H" + start + " Z"} fill="url(#wash)" />
         <path d={path} fill="none" stroke="#00ab97" strokeWidth="4" />
         {pts.map(([x, y], i) => (
           <g key={x}>
             <circle
               cx={x}
               cy={y}
-              r="6"
+              r={narrow ? 4.5 : 6}
               stroke="white"
               strokeWidth="2"
               fill="#00a894"
@@ -98,12 +117,14 @@ function Trend({ sessions }) {
                 {data[i].label} · {data[i].value} sessions
               </title>
             </circle>
-            <text x={x} y="245" textAnchor="middle">
-              <tspan>{data[i].label.split(" ")[0]}</tspan>
-              <tspan className="axisYear">
-                {n === 12 ? "" : " " + data[i].label.split(" ")[1]}
-              </tspan>
-            </text>
+            {(!sparse || i % 2 === 1) && (
+              <text x={x} y="245" textAnchor="middle">
+                <tspan>{data[i].label.split(" ")[0]}</tspan>
+                <tspan className="axisYear">
+                  {n === 12 || narrow ? "" : " " + data[i].label.split(" ")[1]}
+                </tspan>
+              </text>
+            )}
           </g>
         ))}
       </svg>

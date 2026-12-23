@@ -1,0 +1,582 @@
+/* Responsive controls and record layouts. Keep print rules separate. */
+@media screen {
+  :root {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body:has(aside.open) {
+    overflow: hidden;
+  }
+  .railBrand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  aside {
+    overscroll-behavior: contain;
+  }
+  .railBrand button {
+    flex: none;
+  }
+  .user > div,
+  .heading > div,
+  .row > *,
+  .spread > *,
+  .stack > *,
+  .metric > *,
+  .familyItem > span:not(.tile) {
+    min-width: 0;
+  }
+  h1,
+  h2,
+  h3,
+  dt,
+  button,
+  summary,
+  label,
+  .spread > span,
+  .school,
+  .user,
+  .familyItem {
+    overflow-wrap: anywhere;
+  }
+  .user .avatar,
+  .user button,
+  .school button,
+  header .row:not(.school),
+  .dialogHead button {
+    flex: none;
+  }
+  .toast {
+    pointer-events: none;
+  }
+  header {
+    height: auto;
+    min-height: 3.4rem;
+    padding-block: 0.25rem;
+  }
+  header .row {
+    flex-wrap: nowrap;
+  }
+  .year select {
+    min-width: 5.3em;
+    padding-right: 0.22em;
+  }
+  .stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .stats button > span:last-child {
+    min-width: 0;
+  }
+  .trend {
+    min-width: 0;
+  }
+  .chart {
+    min-height: 0;
+  }
+  .chart.narrowChart {
+    font-size: 12px;
+    letter-spacing: 0;
+    flex: 0 0 auto;
+    height: auto;
+  }
+  .tabs {
+    flex-wrap: wrap;
+  }
+  .tabs label {
+    display: none;
+  }
+  .tabs button {
+    white-space: normal;
+  }
+  .scroll {
+    container-type: inline-size;
+  }
+  tr[tabindex] {
+    touch-action: manipulation;
+  }
+  .dialogHead {
+    flex-wrap: nowrap;
+  }
+  dialog {
+    scroll-padding-block: 5.5rem 7rem;
+    max-height: 90vh;
+    max-height: 90dvh;
+  }
+  dialog.keyboard {
+    position: fixed;
+    top: var(--visible-top);
+    bottom: auto;
+    margin: 0 auto;
+    max-height: var(--visible-height);
+    scroll-padding-block: 1rem;
+  }
+  .keyboard .actions,
+  .keyboard .dialogHead {
+    position: static;
+  }
+  .filters {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  }
+  .tag {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  textarea {
+    resize: vertical;
+  }
+  .familyItem small {
+    white-space: normal;
+  }
+  .familyItem .tag {
+    margin-right: 0.35rem;
+  }
+  .fields input[type="date"],
+  .fields input[type="time"],
+  .filters input[type="date"] {
+    min-width: 0;
+    max-width: 100%;
+    display: block;
+  }
+  .fields input::-webkit-date-and-time-value,
+  .filters input::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 1.45em;
+  }
+  .login {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .login form {
+    min-width: 0;
+  }
+}
+/* Switch from columns to labelled rows based on the panel's available space. */
+@media screen {
+  @container (max-width: 660px) {
+    .scroll table,
+    .scroll tbody {
+      display: block;
+      width: 100%;
+    }
+    .scroll thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .scroll tr {
+      position: relative;
+      display: grid;
+      gap: 0.32rem;
+      padding: 0.86rem 0.18rem;
+    }
+    .scroll tr:first-child {
+      padding-top: 0.28rem;
+    }
+    .scroll tr:last-child {
+      padding-bottom: 0.28rem;
+    }
+    .scroll tbody tr td {
+      display: grid;
+      grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
+      gap: 0.6rem;
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      text-align: left;
+      padding: 0;
+      font-size: 0.93rem;
+      align-items: baseline;
+    }
+    .scroll td:not(:first-child):not(.rowIcon)::before {
+      content: attr(data-label);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .scroll td:first-child {
+      display: block;
+      font-weight: 680;
+      font-size: 1.03rem;
+      padding-right: 2rem;
+      margin-bottom: 0.1rem;
+    }
+    .scroll td.rowIcon {
+      position: absolute;
+      top: 0.86rem;
+      right: 0.2rem;
+      display: block;
+      color: var(--teal);
+      width: auto;
+      padding: 0;
+      min-width: 0;
+    }
+    .scroll tr:first-child td.rowIcon {
+      top: 0.28rem;
+    }
+    .scroll td .avatar {
+      display: none;
+    }
+    .scroll td > div:empty::after {
+      content: "—";
+      color: var(--muted);
+    }
+    .scroll td.rowIcon > div:empty::after {
+      content: none;
+    }
+    .scroll tr:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+  @container (min-width:661px) {
+    .wideReport :is(th, td) {
+      min-width: 7rem;
+    }
+    .wideReport :is(th, td):first-child {
+      position: sticky;
+      left: 0;
+      background: white;
+      box-shadow: 1px 0 var(--line);
+      min-width: 8rem;
+      max-width: 11rem;
+    }
+    .wideReport th:first-child {
+      background: #edf2f8;
+    }
+  }
+}
+@media screen and (max-width: 1200px) {
+  .sections button {
+    display: none;
+  }
+  .sections label {
+    display: flex;
+    width: 100%;
+  }
+}
+@media screen and (pointer: coarse), screen and (max-width: 960px) {
+  input,
+  textarea,
+  select,
+  .year select,
+  .trend select {
+    font-size: max(16px, 1rem);
+    min-height: 44px;
+  }
+  input[type="checkbox"] {
+    height: 20px;
+    width: 20px;
+    min-height: 20px;
+  }
+  fieldset label,
+  summary {
+    min-height: 44px;
+  }
+  summary {
+    padding-block: 0.65rem;
+  }
+  button,
+  button.link,
+  button.plain,
+  .tabs button,
+  .actions button,
+  nav button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  button.plain {
+    padding: 0.28rem;
+  }
+  .trend select {
+    max-width: 100%;
+    padding-inline: 0.42rem;
+  }
+  .year {
+    padding: 0 0.28rem;
+  }
+  .year select {
+    margin: 0;
+  }
+  .stats button {
+    min-width: 0;
+  }
+  .dialogHead {
+    padding-block: 0.46rem;
+  }
+  .actions {
+    padding-block: 0.6rem;
+  }
+  .user {
+    gap: 0.4rem;
+  }
+  .tabs:not(.sections) button {
+    flex: 1 1 auto;
+  }
+  nav button {
+    font-size: 1rem;
+    gap: 0.75rem;
+  }
+}
+@media screen and (max-width: 960px) {
+  .railBrand .brand {
+    font-size: 1.75rem;
+    margin: 0;
+  }
+  .railBrand {
+    padding: 0.55rem 0.25rem;
+  }
+  aside {
+    width: min(88%, 290px);
+    height: 100vh;
+    height: 100dvh;
+  }
+  header {
+    gap: 0.35rem;
+  }
+  header .row {
+    gap: 0.15rem;
+  }
+  .school {
+    line-height: 1.15;
+  }
+  .user {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+@media screen and (max-width: 780px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats button {
+    font-size: 0.9rem;
+  }
+  .work {
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+  .tabs:not(.sections) button {
+    padding: 0.4rem 0.5rem;
+  }
+  .trend .spread {
+    gap: 0.6rem;
+  }
+  .status .legend {
+    font-size: 0.95rem;
+  }
+  .actions button {
+    font-size: 0.92rem;
+  }
+  .dialogHead h2 {
+    font-size: 1.24rem;
+  }
+  dialog {
+    max-width: 100%;
+    width: 100%;
+    max-height: 96dvh;
+    border-radius: 14px;
+  }
+  dialog > .actions {
+    position: static;
+  }
+  dialog:has(> .actions) {
+    scroll-padding-bottom: 1rem;
+  }
+  .fields,
+  .pad {
+    padding: 1rem;
+  }
+}
+@media screen and (max-width: 520px) {
+  .stats button {
+    font-size: 0.85rem;
+    gap: 0.45rem;
+    padding: 0.55rem 0.42rem;
+  }
+  .stats .tile {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  .stats button > span:last-child {
+    line-height: 1.35;
+  }
+  .stats strong {
+    font-size: 1.42rem;
+  }
+  .donutrow {
+    gap: 0.8rem;
+  }
+  .status .legend {
+    font-size: 0.9rem;
+  }
+  .familyItem small .tag {
+    display: table;
+    margin-bottom: 0.25rem;
+  }
+  .legend div {
+    gap: 0.35rem;
+  }
+  .trend select {
+    font-size: 16px;
+  }
+  .trend h2 {
+    font-size: 1.17rem;
+  }
+  .trend .spread {
+    align-items: center;
+  }
+  .dialogHead {
+    padding-inline: 1rem;
+  }
+  .actions {
+    padding: 0.6rem 0.85rem;
+    gap: 0.45rem;
+  }
+  .actions button {
+    flex: 1 1 auto;
+  }
+  .actions:has(button:nth-of-type(3)) {
+    position: static;
+  }
+  dialog:has(.actions button:nth-of-type(3)) {
+    scroll-padding-bottom: 1rem;
+  }
+  .actions [role="alert"] {
+    flex-basis: 100%;
+  }
+  .actions:has([role="alert"]) {
+    position: static;
+  }
+  .metric {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.36rem;
+  }
+  .metric > div {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .metric > span {
+    font-weight: 600;
+  }
+  .metric small {
+    font-size: 0.9rem;
+  }
+  .metric > b {
+    justify-self: end;
+  }
+  .metric .bar {
+    margin-bottom: 0.4rem;
+  }
+  .scroll td .tag {
+    padding: 0.15rem 0.5rem;
+  }
+  .row.school {
+    font-size: 0.95rem;
+  }
+  header {
+    padding-inline: 0.36rem;
+  }
+  .year select {
+    min-width: 5.1em;
+  }
+  .heading .row {
+    gap: 0.45rem;
+  }
+  .heading button {
+    padding-inline: 0.8rem;
+  }
+}
+@media screen and (max-width: 359px) {
+  .school span {
+    max-width: 7.1rem;
+  }
+  .status .donutrow {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .status .legend {
+    flex: 1 1 10rem;
+  }
+  .donut {
+    width: min(55%, 140px);
+  }
+  .trend select {
+    width: 100%;
+  }
+  .stats button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.38rem 0.7rem;
+  }
+  .stats button .tile {
+    display: none;
+  }
+  .panel:not(.stats) {
+    padding: 0.8rem;
+  }
+  .familyItem {
+    gap: 0.5rem;
+  }
+  .familyItem .tile {
+    width: 2.3rem;
+    height: 2.3rem;
+  }
+  .login form {
+    padding: 1.15rem;
+  }
+}
+@media screen and (max-width: 305px) {
+  header .school span {
+    display: none;
+  }
+  .brand {
+    font-size: 1.55rem;
+  }
+  .login .brand {
+    font-size: 1.7rem;
+  }
+  .metric,
+  .fields,
+  dl {
+    min-width: 0;
+  }
+  .stats button {
+    padding: 0.38rem 0.5rem;
+  }
+  .familyItem .tile {
+    display: none;
+  }
+}
+@media screen and (max-height: 520px) {
+  dialog {
+    width: min(100%, 840px);
+    max-width: 100%;
+    max-height: 100vh;
+    max-height: 100dvh;
+    border-radius: 0;
+    scroll-padding-block: 4.4rem 1rem;
+  }
+  .actions {
+    position: static;
+  }
+  .dialogHead {
+    padding-block: 0.25rem;
+  }
+  .login {
+    padding: 0.6rem;
+  }
+  .login form {
+    gap: 0.7rem;
+    padding: 1rem;
+  }
+  .login .brand {
+    font-size: 1.5rem;
+  }
+}
+@media screen and (max-height: 320px) {
+  .dialogHead {
+    position: static;
+  }
+  dialog {
+    scroll-padding-top: 1rem;
+  }
+}

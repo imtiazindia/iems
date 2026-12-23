@@ -224,6 +224,20 @@ function Family({ logout }) {
 function Staff({ logout, refresh, page, childId }) {
   const { me, year: y, years, children, go, tasks } = useApp();
   const [open, toggle] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const wide = window.matchMedia("(min-width: 961px)");
+    const dismiss = () => toggle(false);
+    const escape = (e) => {
+      if (e.key === "Escape") dismiss();
+    };
+    wide.addEventListener("change", dismiss);
+    window.addEventListener("keydown", escape);
+    return () => {
+      wide.removeEventListener("change", dismiss);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [open]);
   const child = children.find((c) => c.id === childId);
   const nav = Object.keys(icons).filter((k) => {
     if (k === "Administration") return me.role === "Administrator";
@@ -248,8 +262,19 @@ function Staff({ logout, refresh, page, childId }) {
           onClick={() => toggle(false)}
         />
       )}
-      <aside className={open ? "open" : ""}>
-        <Brand />
+      <aside id="navigation" className={open ? "open" : ""}>
+        <div className="railBrand">
+          <Brand />
+          {open && (
+            <button
+              aria-label="Dismiss navigation"
+              className="plain"
+              onClick={() => toggle(false)}
+            >
+              <X />
+            </button>
+          )}
+        </div>
         <nav>
           {nav.map((k) => {
             const Icon = icons[k];
@@ -286,18 +311,20 @@ function Staff({ logout, refresh, page, childId }) {
           </button>
         </div>
       </aside>
-      <div className="canvas">
+      <div className="canvas" inert={open}>
         <header>
           <div className="row school">
             <button
               className="plain menu"
               aria-label="Menu"
+              aria-expanded={open}
+              aria-controls="navigation"
               onClick={() => toggle(true)}
             >
               <Menu />
             </button>
             <School />
-            {school}
+            <span>{school}</span>
           </div>
           <div className="row">
             <label className="year">
@@ -470,3 +497,4 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")).render(<App />);
+import "./responsive.css";

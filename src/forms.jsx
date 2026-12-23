@@ -460,7 +460,23 @@ export function Dialog({ heading, children, close }) {
   React.useEffect(() => {
     const el = ref.current;
     el.showModal();
-    return () => el.close();
+    // A phone keyboard can shrink the visual viewport without resizing the page.
+    const viewport = window.visualViewport;
+    const fit = () => {
+      if (!viewport || viewport.scale !== 1) return;
+      const keyboard = window.innerHeight - viewport.height > 90;
+      el.classList.toggle("keyboard", keyboard);
+      el.style.setProperty("--visible-height", viewport.height + "px");
+      el.style.setProperty("--visible-top", viewport.offsetTop + "px");
+    };
+    fit();
+    viewport?.addEventListener("resize", fit);
+    viewport?.addEventListener("scroll", fit);
+    return () => {
+      viewport?.removeEventListener("resize", fit);
+      viewport?.removeEventListener("scroll", fit);
+      el.close();
+    };
   }, []);
   return (
     <dialog ref={ref} onCancel={close} aria-label={heading}>

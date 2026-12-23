@@ -102,7 +102,7 @@ export function Table({ head, rows, click, empty }) {
   return !rows.length ? (
     <Empty>{empty}</Empty>
   ) : (
-    <div className="scroll">
+    <div className={head.length > 6 ? "scroll wideReport" : "scroll"}>
       <table>
         <thead>
           <tr>
@@ -122,7 +122,17 @@ export function Table({ head, rows, click, empty }) {
               }}
             >
               {r.map((cell, j) => (
-                <td key={j}>{cell}</td>
+                <td
+                  key={j}
+                  data-label={head[j]}
+                  className={
+                    j === r.length - 1 && (!head[j] || head[j] === "Action")
+                      ? "rowIcon"
+                      : undefined
+                  }
+                >
+                  <div>{cell}</div>
+                </td>
               ))}
             </tr>
           ))}
