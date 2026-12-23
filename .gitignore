@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env*
+.local/
+*.zip
+*.apk
+*.jks
+*.keystore
+*.log
+.gradle/
+build/
+local.properties
+.DS_Store
+.idea/
+*.xcuserstate
+xcuserdata/

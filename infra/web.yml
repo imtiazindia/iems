@@ -1,0 +1,94 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Parameters:
+  Host:
+    Type: String
+  Client:
+    Type: String
+  Subnets:
+    Type: CommaDelimitedList
+  Password:
+    Type: String
+    NoEcho: true
+  Key:
+    Type: String
+    NoEcho: true
+  Invite:
+    Type: String
+    NoEcho: true
+Resources:
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole
+  App:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: nodejs24.x
+      Handler: index.handler
+      MemorySize: 512
+      Timeout: 25
+      Role: !GetAtt Role.Arn
+      Environment:
+        Variables:
+          NODE_ENV: production
+          HOST: !Ref Host
+          KEY: !Ref Key
+          PASSWORD: !Ref Password
+          INVITE: !Ref Invite
+      VpcConfig:
+        SecurityGroupIds: [!Ref Client]
+        SubnetIds: !Ref Subnets
+      Code:
+        ZipFile: "exports.handler=async()=>({statusCode:503,body:'Setting up IEMS'})"
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${App}'
+      RetentionInDays: 14
+  Http:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: IEMS
+      ProtocolType: HTTP
+  Gateway:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Http
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt App.Arn
+      PayloadFormatVersion: '2.0'
+  Route:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Http
+      RouteKey: $default
+      Target: !Join ['/', [integrations, !Ref Gateway]]
+  Default:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Http
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 30
+        ThrottlingRateLimit: 15
+  Invoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref App
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Http}/*'
+Outputs:
+  Endpoint:
+    Value: !GetAtt Http.ApiEndpoint
+  Function:
+    Value: !Ref App

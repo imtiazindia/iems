@@ -1,0 +1,57 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Parameters:
+  Network:
+    Type: AWS::EC2::VPC::Id
+  Subnets:
+    Type: List<AWS::EC2::Subnet::Id>
+  Password:
+    Type: String
+    NoEcho: true
+Resources:
+  Client:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: IEMS application
+      VpcId: !Ref Network
+  DatabaseSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Private IEMS PostgreSQL
+      VpcId: !Ref Network
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !Ref Client
+  Group:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: IEMS
+      SubnetIds: !Ref Subnets
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      Engine: postgres
+      EngineVersion: '17'
+      DBName: iems
+      DBInstanceClass: db.t4g.micro
+      MasterUsername: iems_owner
+      MasterUserPassword: !Ref Password
+      AllocatedStorage: '20'
+      StorageType: gp3
+      PubliclyAccessible: false
+      StorageEncrypted: true
+      AutoMinorVersionUpgrade: true
+      BackupRetentionPeriod: 7
+      CopyTagsToSnapshot: true
+      VPCSecurityGroups: [!Ref DatabaseSG]
+      DBSubnetGroupName: !Ref Group
+Outputs:
+  Host:
+    Value: !GetAtt Database.Endpoint.Address
+  Client:
+    Value: !Ref Client
+  Subnets:
+    Value: !Join [',', !Ref Subnets]
