@@ -1,0 +1,1303 @@
+.childFrame {
+  container: child / inline-size;
+  width: 100%;
+  min-width: 0;
+}
+#childOverview {
+  --ink: #112343;
+  --sub: #536581;
+  --edge: #dae3ef;
+  --bg: #f2f6fb;
+  --surface: #fff;
+  --teal: #00776c;
+  --pale: #e0f5ef;
+  --on: #fff;
+  --blue: #385cc1;
+  --lilac: #7251b3;
+  --amber: #915813;
+  --shade: #10204407;
+  --r: 16px;
+  --gap: 20px;
+  font:
+    max(14px, 0.92rem)/1.48 "Inter Variable",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  background: var(--bg);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+#childOverview * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+#childOverview :is(h1, h2, h3, h4, p, fieldset) {
+  border: none;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+  color: inherit;
+  line-height: 1.3;
+}
+#childOverview h1 {
+  font-size: 26px;
+  letter-spacing: -0.045em;
+  font-weight: 740;
+}
+#childOverview h2 {
+  font-size: 19px;
+  font-weight: 680;
+  letter-spacing: -0.035em;
+}
+#childOverview h3 {
+  font-size: 15px;
+  letter-spacing: -0.016em;
+  font-weight: 660;
+}
+#childOverview p {
+  line-height: 1.5;
+}
+#childOverview :is(button, input, select, textarea) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  max-width: 100%;
+}
+#childOverview button {
+  background: none;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: left;
+  padding: 0;
+  min-height: 36px;
+  line-height: 1.28;
+  font-weight: 600;
+}
+#childOverview button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -2px;
+}
+#childOverview .icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#childOverview .icon svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 1.8;
+}
+#childOverview .row,
+#childOverview .spread,
+#childOverview .left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#childOverview .left {
+  flex-wrap: nowrap;
+}
+#childOverview .spread {
+  justify-content: space-between;
+}
+#childOverview .fill {
+  flex: 1;
+}
+#childOverview .col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+#childOverview .small {
+  gap: 8px;
+}
+#childOverview .quiet {
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 400;
+}
+#childOverview .minor {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 500;
+}
+#childOverview .eyebrow {
+  font-size: 11px;
+  color: var(--teal);
+  font-weight: 720;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+#childOverview .hint {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.5;
+}
+#childOverview .pad {
+  padding: var(--gap);
+}
+#childOverview .hero .identity {
+  padding-block: 19px;
+  gap: 15px;
+}
+#childOverview button:is(.primary, .outline) {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  min-height: 40px;
+}
+#childOverview .primary {
+  background: var(--teal);
+  color: var(--on);
+}
+#childOverview .outline {
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+#childOverview .link {
+  color: var(--teal);
+  font-size: 13px;
+  min-height: 30px;
+  gap: 5px;
+}
+#childOverview button:enabled:hover {
+  background: var(--pale);
+  color: var(--teal);
+}
+#childOverview button.primary:enabled:hover {
+  background: color-mix(in srgb, var(--teal), var(--ink) 18%);
+  color: var(--on);
+}
+#childOverview .body {
+  padding: var(--gap) 0 0;
+}
+#childOverview .box {
+  background: var(--surface);
+  border-radius: var(--r);
+  border: 1px solid var(--edge);
+  box-shadow: 0 2px 5px var(--shade);
+}
+#childOverview .rule {
+  height: 1px;
+  background: var(--edge);
+}
+#childOverview .callout {
+  padding: 15px 17px;
+  border-radius: 12px;
+  background: var(--pale);
+  color: var(--ink);
+  font-size: 13px;
+}
+#childOverview .callout h3 {
+  font-size: 14px;
+  color: var(--teal);
+  margin-bottom: 4px;
+}
+#childOverview .pill {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  background: color-mix(in srgb, var(--tone, var(--teal)) 10%, var(--surface));
+  padding: 4px 9px;
+  border-radius: 20px;
+  color: var(--tone, var(--teal));
+  display: inline-block;
+}
+#childOverview .tile {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--tone, var(--teal));
+  background: color-mix(in srgb, var(--tone, var(--teal)) 11%, var(--surface));
+  flex: none;
+}
+#childOverview .tile .icon {
+  width: 19px;
+  height: 19px;
+}
+#childOverview .list {
+  display: flex;
+  flex-direction: column;
+}
+#childOverview .item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 0;
+  justify-content: flex-start;
+  font-weight: 500;
+  line-height: 1.43;
+}
+#childOverview .item + .item {
+  border-top: 1px solid var(--edge);
+}
+#childOverview .item :is(b, span) {
+  display: block;
+}
+#childOverview .item b {
+  font-size: 14px;
+  font-weight: 630;
+}
+#childOverview .item .tile {
+  display: grid;
+}
+#childOverview .item .minor {
+  margin-top: 3px;
+}
+#childOverview .item .reading {
+  font-size: 15px;
+  font-weight: 680;
+  text-align: right;
+}
+#childOverview .item .arrow {
+  color: var(--sub);
+}
+#childOverview .item[data-active="true"] b {
+  color: var(--teal);
+}
+#childOverview .chart {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  color: var(--sub);
+  font-size: 11px;
+  overflow: visible;
+}
+#childOverview .chart text {
+  font: inherit;
+  fill: currentColor;
+}
+#childOverview .numbers {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#childOverview .big {
+  font-size: 29px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+#childOverview .timeline {
+  display: flex;
+  gap: 12px;
+  padding-block: 11px;
+  align-items: start;
+}
+#childOverview .timeline + .timeline {
+  border-top: 1px solid var(--edge);
+}
+#childOverview .space {
+  margin-top: 14px;
+}
+#childOverview label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#childOverview :is(input, select, textarea) {
+  width: 100%;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: var(--surface);
+  font-weight: 400;
+  padding: 10px 11px;
+  font-size: 14px;
+  min-height: 42px;
+}
+#childOverview textarea {
+  min-height: 78px;
+  resize: vertical;
+}
+#childOverview .fields {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#childOverview .choices {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#childOverview .choices button {
+  flex: 1;
+  min-width: 34px;
+  background: var(--bg);
+  border-radius: 9px;
+  min-height: 44px;
+}
+#childOverview .choices [aria-pressed="true"] {
+  background: var(--teal);
+  color: var(--on);
+}
+@container child (max-width:840px) {
+  #childOverview {
+    --gap: 16px;
+  }
+  #childOverview .item {
+    gap: 8px;
+  }
+  #childOverview .item .arrow {
+    display: none;
+  }
+}
+@container child (max-width:675px) {
+  #childOverview {
+    --gap: 15px;
+    --r: 13px;
+  }
+  #childOverview .actions > button {
+    flex: auto;
+  }
+  #childOverview h1 {
+    font-size: 22px;
+  }
+  #childOverview .hero .identity {
+    padding-block: 14px;
+  }
+  #childOverview .body {
+    padding-inline: 12px;
+  }
+  #childOverview button {
+    min-height: 44px;
+  }
+  #childOverview .item .arrow {
+    display: inline-flex;
+  }
+  #childOverview .fields {
+    grid-template-columns: 1fr;
+  }
+  #childOverview :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+@container child (max-width:380px) {
+  #childOverview .item .tile {
+    width: 30px;
+    height: 32px;
+  }
+  #childOverview .hero .identity .actions {
+    gap: 6px;
+  }
+  #childOverview button:is(.primary, .outline) {
+    padding: 9px 10px;
+  }
+  #childOverview .choices {
+    gap: 5px;
+  }
+}
+@media (pointer: coarse) {
+  #childOverview button,
+  #childOverview button:is(.link, .primary, .outline) {
+    min-height: 44px;
+  }
+  #childOverview :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+
+#childOverview .workgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+  grid-template-rows: min-content 1fr;
+  grid-template-areas: "focus list" "focus evidence";
+}
+#childOverview .focus {
+  grid-area: focus;
+}
+#childOverview .evidence {
+  grid-area: evidence;
+}
+#childOverview .goallist {
+  grid-area: list;
+}
+#childOverview .mobilegoals {
+  display: none;
+}
+#childOverview .goalbtn {
+  border-radius: 9px;
+  padding: 13px 8px;
+  min-height: 56px;
+}
+#childOverview .goalbtn[aria-pressed="true"] {
+  background: var(--pale);
+  color: var(--teal);
+  box-shadow: inset 3px 0 var(--teal);
+}
+#childOverview .goalbtn + .goalbtn {
+  border: 0;
+}
+#childOverview .goalbtn .tile {
+  display: grid;
+}
+#childOverview .goalbtn .value {
+  font-weight: 660;
+  white-space: nowrap;
+}
+#childOverview .goalbtn[aria-pressed="true"] .tile {
+  background: var(--surface);
+}
+#childOverview .student {
+  padding: 18px 0;
+}
+#childOverview .notice {
+  margin-bottom: 12px;
+}
+#childOverview .link {
+  min-height: 38px;
+}
+#childOverview .minor {
+  line-height: 1.5;
+}
+#childOverview .note {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#childOverview .err {
+  color: #a03315;
+}
+#childOverview .item {
+  margin-top: 3px;
+}
+#childOverview details > summary {
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 620;
+  padding: 10px 0;
+}
+#childOverview details[open] summary {
+  border-bottom: 1px solid var(--edge);
+}
+#childOverview .practice {
+  padding-top: 10px;
+}
+#childOverview .timing {
+  font-size: 13px;
+  color: var(--sub);
+}
+#childOverview .savebar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#childOverview .goalbtn .tile .icon {
+  display: flex;
+}
+#childOverview .item b {
+  font-weight: 650;
+}
+#childOverview .pill {
+  font-size: 12px;
+}
+#childOverview .alert {
+  color: var(--teal);
+  font-weight: 600;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+@container child (min-width:676px) and (max-width:900px) {
+  #childOverview .workgrid {
+    grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+    grid-template-areas: "list list" "focus evidence";
+  }
+}
+@container child (min-width:676px) and (max-width:900px) {
+  #childOverview .list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+  }
+}
+@container child (min-width:676px) and (max-width:900px) {
+  #childOverview .goalbtn {
+    padding: 9px 10px;
+  }
+}
+@container child (min-width:676px) and (max-width:900px) {
+  #childOverview button {
+    min-height: 44px;
+  }
+}
+#childOverview .evidence .timeline {
+  padding-bottom: 0;
+}
+#childOverview .evidence .space {
+  margin-top: 7px;
+}
+#childOverview .evidence .timeline .tile {
+  width: 30px;
+  height: 32px;
+}
+#childOverview .choices button {
+  min-height: 44px;
+}
+@container child (max-width:830px) {
+  #childOverview .workgrid {
+    grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
+  }
+  #childOverview .goalbtn .tile {
+    width: 31px;
+    height: 34px;
+  }
+  #childOverview .goalbtn {
+    gap: 7px;
+  }
+}
+@container child (max-width:675px) {
+  #childOverview .workgrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "focus" "evidence";
+  }
+  #childOverview .goallist {
+    display: none;
+  }
+  #childOverview .mobilegoals {
+    display: block;
+    margin-bottom: 12px;
+  }
+  #childOverview .mobilegoals label {
+    gap: 5px;
+  }
+  #childOverview .student {
+    padding: 12px 0;
+  }
+  #childOverview .student .left {
+    gap: 8px;
+  }
+  #childOverview .student .minor {
+    font-size: 12px;
+  }
+  #childOverview .student .actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #childOverview .student .actions button {
+    flex: 0 1 auto;
+  }
+  #childOverview .body {
+    padding-top: 12px;
+  }
+  #childOverview .focus .eyebrow {
+    font-size: 10.5px;
+  }
+  #childOverview .hero .student {
+    gap: 10px;
+  }
+  #childOverview .callout {
+    padding: 12px;
+  }
+  #childOverview .link,
+  #childOverview .primary,
+  #childOverview summary {
+    min-height: 44px;
+  }
+}
+@container child (max-width:370px) {
+  #childOverview .savebar .primary {
+    width: 100%;
+  }
+}
+
+#childOverview .student .bio {
+  gap: 16px;
+}
+#childOverview .bio h1 {
+  font-size: 27px;
+}
+#childOverview .bio .quiet {
+  line-height: 1.65;
+}
+#childOverview .bio .avatar {
+  height: 72px;
+  width: 72px;
+  flex: none;
+}
+#childOverview .bio .avatar svg {
+  width: 100%;
+  height: 100%;
+}
+#childOverview .student {
+  padding: 17px 0;
+  gap: 14px;
+}
+#childOverview .student .actions {
+  gap: 8px;
+}
+#childOverview .subhead {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid var(--edge);
+  padding: 10px 0;
+}
+#childOverview .subhead span:not(.icon) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sub);
+  font-size: 13px;
+}
+#childOverview .subhead .icon {
+  color: var(--teal);
+  width: 16px;
+  height: 16px;
+}
+#childOverview .subhead .meet {
+  margin-left: auto;
+  font-weight: 650;
+  color: var(--ink) !important;
+}
+#childOverview .home {
+  padding-block: 20px;
+  --gap: 18px;
+}
+#childOverview .summarygrid {
+  display: grid;
+  grid-template-columns: 1.22fr 1fr;
+  gap: var(--gap);
+  align-items: stretch;
+}
+#childOverview .whole {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+#childOverview .profileblock {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+#childOverview .bioitem {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+#childOverview .bioitem .tile {
+  height: 33px;
+  width: 33px;
+  border-radius: 10px;
+  margin-top: 1px;
+}
+#childOverview .bioitem p,
+#childOverview .week p {
+  font-size: 13.5px;
+  color: var(--sub);
+  line-height: 1.42;
+  margin-top: 2px;
+}
+#childOverview .bioitem h3,
+#childOverview .week h3 {
+  font-size: 14px;
+  line-height: 1.36;
+  font-weight: 675;
+}
+#childOverview .quote {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--teal);
+  background: var(--pale);
+  border-radius: 11px;
+  padding: 11px 13px;
+  font-size: 14px;
+  font-weight: 560;
+}
+#childOverview .quote .icon {
+  width: 19px;
+  height: 19px;
+}
+#childOverview .week {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#childOverview .whatnext {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--blue) 8%, var(--surface));
+}
+#childOverview .whatnext h3 {
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+}
+#childOverview .whatnext p {
+  color: var(--ink);
+}
+#childOverview .week .line {
+  height: 1px;
+  background: var(--edge);
+}
+#childOverview .itemdate {
+  font-size: 12px;
+  font-weight: 480;
+  color: var(--sub);
+}
+#childOverview .progresslist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 20px;
+  margin-top: 10px;
+}
+#childOverview .progressrow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  justify-content: stretch;
+  text-align: left;
+  gap: 11px;
+  align-items: center;
+  border-radius: 10px;
+  min-height: 66px;
+  padding: 10px 7px;
+}
+#childOverview .progressrow .title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#childOverview .progressrow .title b {
+  font-size: 14px;
+  font-weight: 650;
+}
+#childOverview .progressrow .minor {
+  font-weight: 450;
+  line-height: 1.35;
+}
+#childOverview .progressrow .arrow {
+  color: var(--sub);
+}
+#childOverview .progressrow .stat {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: end;
+  font-size: 15px;
+  font-weight: 650;
+}
+#childOverview .stat svg.trend {
+  width: 66px;
+  height: 26px;
+  overflow: visible;
+}
+#childOverview .stat small {
+  font-size: 12px;
+  color: var(--blue);
+}
+#childOverview .goalstrip {
+  padding-bottom: 10px;
+}
+#childOverview .teamstrip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+#childOverview .return {
+  padding: 10px 0 0;
+}
+#childOverview .return button {
+  min-height: 32px;
+}
+#childOverview .teamblock {
+  padding-bottom: 10px;
+}
+#childOverview .smallid {
+  font-size: 12px;
+  color: var(--sub);
+  letter-spacing: 0;
+}
+#childOverview .meta {
+  gap: 10px;
+}
+#childOverview .quote strong {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 3px;
+}
+@container child (min-width:676px) and (max-width:900px) {
+  #childOverview .student button {
+    min-height: 44px;
+  }
+}
+@container child (max-width:835px) {
+  #childOverview .home {
+    --gap: 14px;
+    padding: 16px;
+  }
+  #childOverview .summarygrid {
+    grid-template-columns: 1.1fr 1fr;
+  }
+  #childOverview .student .bio {
+    gap: 10px;
+  }
+  #childOverview .bio .avatar {
+    width: 60px;
+    height: 60px;
+  }
+  #childOverview .bio h1 {
+    font-size: 24px;
+  }
+  #childOverview .student .actions button {
+    padding: 9px 11px;
+  }
+  #childOverview .progresslist {
+    column-gap: 8px;
+  }
+  #childOverview .progressrow {
+    gap: 7px;
+    padding-inline: 3px;
+  }
+  #childOverview .stat svg.trend {
+    width: 46px;
+  }
+  #childOverview .progressrow .tile {
+    width: 29px;
+    height: 30px;
+  }
+  #childOverview .subhead {
+    gap: 6px 12px;
+  }
+  #childOverview .subhead span:not(.icon) {
+    font-size: 12px;
+  }
+}
+@container child (max-width:675px) {
+  #childOverview .summarygrid,
+  #childOverview .progresslist,
+  #childOverview .teamstrip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #childOverview .home {
+    --gap: 14px;
+    padding: 12px;
+  }
+  #childOverview .subhead {
+    padding: 10px 0;
+  }
+  #childOverview .subhead .meet {
+    margin-left: 0;
+  }
+  #childOverview .bio h1 {
+    font-size: 22px;
+  }
+  #childOverview .student .bio {
+    gap: 10px;
+  }
+  #childOverview .student .actions {
+    width: 100%;
+    gap: 8px;
+  }
+  #childOverview .student .actions button {
+    flex: auto;
+    min-height: 44px;
+  }
+  #childOverview .student {
+    padding: 13px 0;
+    gap: 10px;
+  }
+  #childOverview .profileblock {
+    gap: 12px;
+  }
+  #childOverview .progresslist {
+    gap: 2px;
+  }
+  #childOverview .progressrow + .progressrow {
+    border-top: 1px solid var(--edge);
+    border-radius: 0;
+  }
+  #childOverview .bio .quiet {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  #childOverview .smallid {
+    font-size: 11px;
+  }
+  #childOverview .return button {
+    min-height: 44px;
+  }
+  #childOverview .week {
+    gap: 12px;
+  }
+  #childOverview .profileblock .bioitem {
+    gap: 10px;
+  }
+  #childOverview .progressrow .stat {
+    gap: 5px;
+  }
+  #childOverview .profileblock .tile {
+    width: 28px;
+    height: 30px;
+  }
+  #childOverview .profileblock .tile .icon {
+    width: 16px;
+    height: 16px;
+  }
+  #childOverview .bio .avatar {
+    width: 52px;
+    height: 52px;
+  }
+}
+@container child (max-width:365px) {
+  #childOverview .stat svg.trend {
+    display: none;
+  }
+  #childOverview .bio .meta {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  #childOverview .student .actions button {
+    font-size: 12px;
+    padding: 9px;
+  }
+  #childOverview .subhead .schoolyear {
+    display: none !important;
+  }
+  #childOverview .progressrow .tile {
+    display: none;
+  }
+  #childOverview .progressrow {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+}
+#childOverview .private-panel {
+  --violet: #59419a;
+  --violetLine: #dcd5f1;
+  --violetBG: #f6f4ff;
+  background: var(--violetBG);
+  border: 1px solid var(--violetLine);
+  border-radius: var(--r);
+  padding: 10px var(--gap) 17px;
+  color: var(--ink);
+}
+#childOverview .private-panel.collapsed {
+  padding-block: 7px;
+}
+#childOverview .private-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+#childOverview .private-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--violet);
+  font-size: 17px;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+#childOverview .private-heading h2 .icon {
+  width: 19px;
+  height: 19px;
+}
+#childOverview .private-heading .doc {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 500;
+}
+#childOverview .private-panel .mask {
+  color: var(--violet);
+  margin-left: auto;
+  padding: 6px 8px;
+  border-radius: 8px;
+  min-height: 36px;
+  font-size: 13px;
+}
+#childOverview .private-panel .mask:hover {
+  background: var(--surface);
+}
+#childOverview .private-panel dl {
+  display: grid;
+  grid-template-columns: 1.05fr 1.3fr 0.93fr 1.8fr;
+  gap: 0;
+  padding: 13px 0 0;
+  margin: 6px 0 0;
+  border-top: 1px solid var(--violetLine);
+}
+#childOverview .private-panel dl > div {
+  padding: 0 15px;
+  border-left: 1px solid var(--violetLine);
+}
+#childOverview .private-panel dl > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+#childOverview .private-panel dl > div:last-child {
+  padding-right: 0;
+}
+#childOverview .private-panel dt {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--sub);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+#childOverview .private-panel dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 640;
+  line-height: 1.35;
+}
+#childOverview .private-panel dd span {
+  display: block;
+  font-size: 12px;
+  font-weight: 470;
+  color: var(--sub);
+  margin-top: 2px;
+}
+#childOverview .private-panel .difficulty dd {
+  font-size: 14px;
+  font-weight: 520;
+}
+@container child (min-width:676px) and (max-width:900px) {
+  #childOverview .private-panel .mask {
+    min-height: 44px;
+  }
+}
+@container child (max-width:820px) {
+  #childOverview .private-panel dl {
+    grid-template-columns: 1fr 1.65fr;
+    gap: 13px 4px;
+  }
+  #childOverview .private-panel dl > div:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  #childOverview .private-panel dl > div:nth-child(even) {
+    padding-right: 0;
+  }
+  #childOverview .private-panel dd {
+    font-size: 14px;
+  }
+  #childOverview .private-panel dd span {
+    display: inline;
+  }
+}
+@container child (max-width:675px) {
+  #childOverview .private-panel {
+    padding: 6px 14px 14px;
+  }
+  #childOverview .private-panel .mask {
+    padding: 8px 3px;
+    min-height: 44px;
+  }
+  #childOverview .private-heading {
+    gap: 0 6px;
+  }
+  #childOverview .private-heading h2 {
+    font-size: 16px;
+  }
+  #childOverview .private-heading .doc {
+    order: 3;
+    flex-basis: 100%;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  #childOverview .private-panel dl {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 2px;
+    padding-top: 11px;
+  }
+  #childOverview .private-panel dl > div {
+    padding: 0 0 0 10px;
+  }
+  #childOverview .private-panel dl > div:nth-child(odd) {
+    padding-right: 8px;
+  }
+  #childOverview .private-panel dt {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  #childOverview .private-panel dd {
+    margin-top: 3px;
+  }
+  #childOverview .private-panel dd span {
+    display: block;
+  }
+  #childOverview .private-panel .difficulty dd {
+    font-size: 13.5px;
+  }
+}
+@container child (max-width:365px) {
+  #childOverview .private-panel dl {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  #childOverview .private-panel dl > div {
+    padding: 0;
+    border: 0;
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    column-gap: 6px;
+  }
+  #childOverview .private-panel dl > div:nth-child(odd) {
+    padding-right: 0;
+  }
+  #childOverview .private-panel dd {
+    margin: 0;
+  }
+  #childOverview .private-panel .mask {
+    font-size: 12px;
+    gap: 4px;
+  }
+  #childOverview .private-heading h2 {
+    font-size: 15px;
+    gap: 6px;
+  }
+}
+@media print {
+  #childOverview .private-panel {
+    display: none !important;
+  }
+}
+
+#childOverview {
+  background: transparent;
+}
+#childOverview .hero {
+  border-radius: var(--r);
+  border: 1px solid var(--edge);
+  background: white;
+  padding-inline: var(--gap);
+}
+#childOverview .body {
+  padding-inline: 0;
+  padding-bottom: 0;
+}
+#childOverview .avatar {
+  background: #e4eeff;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #30569b;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+#childOverview .avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+#childOverview .private-panel dl {
+  background: transparent;
+  border-radius: 0;
+  border-bottom: none;
+}
+#childOverview .private-panel dl > div {
+  display: block;
+  background: none;
+  border-block: 0;
+}
+#childOverview .private-panel dd {
+  color: var(--ink);
+}
+#childOverview button {
+  border: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#childOverview .outline {
+  border: 1px solid var(--edge);
+}
+#childOverview .student .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+}
+#childOverview .student .actions button {
+  width: auto;
+  min-height: 44px;
+}
+#childOverview .stat {
+  flex-wrap: wrap;
+}
+#childOverview .trend {
+  display: block;
+  max-width: 100%;
+}
+#childOverview .evidence p {
+  white-space: pre-wrap;
+}
+#childOverview .row {
+  flex-wrap: wrap;
+}
+#childOverview .caption {
+  color: var(--sub);
+  font-size: 13px;
+  margin-top: 10px;
+}
+#childOverview .chart {
+  height: 150px;
+}
+#childOverview .progressrow .tile {
+  flex-shrink: 0;
+}
+#childOverview .body .col {
+  min-width: 0;
+}
+#childOverview .goalbtn {
+  border: none;
+}
+#childOverview :is(input, select, textarea) {
+  min-height: 44px;
+}
+#childOverview .timeline {
+  flex-wrap: nowrap;
+}
+#childOverview .callout .alert {
+  color: var(--teal);
+}
+#childOverview .tile svg {
+  width: 18px;
+  height: 18px;
+}
+#childOverview .private-panel button {
+  min-height: 44px;
+}
+@media print {
+  #childOverview button {
+    display: none !important;
+  }
+  #childOverview .progressrow {
+    display: grid !important;
+  }
+  #childOverview .box,
+  #childOverview .hero {
+    break-inside: avoid;
+  }
+  #childOverview .private-panel {
+    display: none !important;
+  }
+  .childFrame {
+    container-type: normal;
+  }
+}

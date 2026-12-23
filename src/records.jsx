@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import {
   today,
-  year,
   allowed,
   lead,
   classroom,
@@ -35,6 +34,7 @@ import {
   Empty,
   api,
 } from "./state";
+import ChildOverview from "./child-overview";
 import { editablePlan } from "./plan";
 import { baselineText } from "./iep-model";
 import { Dialog, strip } from "./forms";
@@ -625,7 +625,7 @@ function Documents({ c }) {
   );
 }
 export function Profile({ child: c }) {
-  const { me, go, edit, writable, current, year: y, detail } = useApp();
+  const { me, go, current, detail } = useApp();
   const entries = current.filter((e) => e.student === c.id),
     goals = entries.filter((e) => e.kind === "IEP"),
     sessions = entries.filter((e) => e.kind === "Session");
@@ -640,44 +640,33 @@ export function Profile({ child: c }) {
         <ArrowLeft size={18} />
         Children
       </button>
-      <Heading
-        name={c.name}
-        sub={[
-          code(c.id),
-          c.grade + " " + (c.section || ""),
-          age !== null ? age + " years old" : "",
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      >
-        {specialist(me) && writable && (
-          <>
-            <button className="outline" onClick={() => edit("Profile", c, c)}>
-              Edit profile
-            </button>
-            {y === year && (
-              <button className="outline" onClick={() => edit("Promote", c, c)}>
-                Promote
-              </button>
-            )}
-          </>
-        )}
-        {!classroom(me) && (
-          <button className="outline" onClick={() => go("Reports", c.id)}>
-            Full IEP
+      {!classroom(me) ? (
+        <ChildOverview child={c} />
+      ) : (
+        <Heading
+          name={c.name}
+          sub={[
+            code(c.id),
+            c.grade + " " + (c.section || ""),
+            age !== null ? age + " years old" : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        >
+          <button onClick={() => window.print()}>
+            <Printer size={18} />
+            Print / PDF
           </button>
-        )}
-        <button onClick={() => window.print()}>
-          <Printer size={18} />
-          Print / PDF
-        </button>
-      </Heading>
+        </Heading>
+      )}
       <section className="panel stack">
         <div className="spread">
           <h2>Child profile</h2>
           <span>{c.programmes?.join(", ")}</span>
         </div>
-        <p>{[c.strengths, c.interests].filter(Boolean).join(" · ")}</p>
+        {classroom(me) && (
+          <p>{[c.strengths, c.interests].filter(Boolean).join(" · ")}</p>
+        )}
         <details>
           <summary>Profile details</summary>
           <Info data={c} />
@@ -695,13 +684,18 @@ export function Profile({ child: c }) {
               sessions.length +
               " sessions attended"}
         </p>
-        {goals.map((e) => (
-          <button key={e.uid} className="link" onClick={() => detail(e)}>
-            {e.skill} · {e.progress} · {e.status}
-            <ChevronRight size={16} />
-          </button>
-        ))}
-        {!classroom(me) && <Comparison entries={entries} />}
+        <details open={classroom(me)}>
+          <summary>Goals and assessment history</summary>
+          <div className="stack">
+            {goals.map((e) => (
+              <button key={e.uid} className="link" onClick={() => detail(e)}>
+                {e.skill} · {e.progress} · {e.status}
+                <ChevronRight size={16} />
+              </button>
+            ))}
+            {!classroom(me) && <Comparison entries={entries} />}
+          </div>
+        </details>
         {sessions.length > 0 && (
           <details>
             <summary>Intervention history</summary>

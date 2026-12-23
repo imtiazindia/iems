@@ -2,6 +2,16 @@
 
 Use fictional records during this web pilot. The output follows the school's six-area IEP structure. Page count depends on the child's goals and evidence. Use the A4 print view as the reference for layout. The RTF and spreadsheet contain the same report fields in editable tables.
 
+## Child overview
+
+Choose **Children → child**. The overview shows the child's own words, strengths, communication preferences, participation supports, family priority, most recent observation and review date. **Team & plan** lists assigned staff, family, review and intervention details. **Edit profile** updates the summary. Empty fields are never filled with assumed diagnoses or performance.
+
+**Clinical profile** is limited to administrators and the child's designated special educator for that year. An administrator can disable clinical access on the special educator's account. A separate audited request supplies the clinical fields. Hide clears the panel, and Show requests it again. Show the panel before choosing Edit profile to edit clinical fields. Authorised users should enter the documented wording, scope and assessment date. Clinical documents must use their correct medical, psychological, speech or occupational therapy categories. Keep clinical details out of general observations, filenames and shared text.
+
+Select an approved goal to review evidence, criteria, strengths, supports and the next session. Numeric checks use the recorded number of opportunities, target and required consecutive checks on the goal. The trend shows up to six checks. Percentage assessments use a separate scale. Changing the measurement or denominator prevents unlike values from being combined. The team decides mastery.
+
+Use **Log session** for an attended individual session today. Choose the goal, setting, score when applicable and an observation. The author can correct their latest quick observation that day. A correction adds a version. Use the full **Sessions** tab for other dates, groups, absences or additional detail. Earlier years are read-only. The existing **Full IEP** action opens the printable document.
+
 ## Check a plan
 
 1. Choose the academic year. Open **Reports → Individualised education plan**. The **IEP review list** checks the latest working versions for children you can access. Filter by status or search by name, ID, class or educator. A child with no goals may still be under assessment. The unapproved count includes drafts, returned goals and submissions awaiting a decision.

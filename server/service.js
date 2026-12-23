@@ -20,6 +20,10 @@ import {
   today,
   validDay,
   periodError,
+  clinicalFields,
+  clinicalAccess,
+  clinicalRoles,
+  restrictedDocuments,
 } from "../shared.js";
 import { seed } from "./seed.js";
 
@@ -34,8 +38,17 @@ function requireKeys(d, keys) {
 const norm = (s) => s.trim().replace(/\s+/g, " ");
 const cleanPerson = (p) => pick(p, "id name role student active details");
 const reader = (p) => !classroom(p) && p.role !== "Family";
-const canFile = (p, category) =>
-  category === "Counselling" ? clinician(p) : specialist(p);
+const canFile = (p, category, profile) =>
+  category === "Counselling"
+    ? clinician(p)
+    : specialist(p) &&
+      (!restrictedDocuments.includes(category) || clinicalAccess(p, profile));
+const clinicalKeys = clinicalFields.split(" ");
+function publicProfile(profile) {
+  return Object.fromEntries(
+    Object.entries(profile).filter(([key]) => !clinicalKeys.includes(key)),
+  );
+}
 const reviewKeys =
   "seq uid kind student year date skill domain outcome progress review status shared";
 function visible(p, entries) {
@@ -176,14 +189,24 @@ export function service(secret, invite) {
     check(Number.isInteger(y) && y >= 2000 && y <= year + 1, "Invalid year");
     const children = profiles.filter((c) => c.year === y);
     const ids = children.map((c) => c.id);
-    const c = children.find((c) => c.id === b.id);
+    const byChild = new Map(children.map((child) => [child.id, child]));
+    const c = byChild.get(b.id);
+    if (action === "clinical") {
+      check(c && clinicalAccess(p, c));
+      await audit("Viewed clinical profile", c.id + " / " + y);
+      return { revision: c.revision, fields: pick(c, clinicalFields) };
+    }
     if (action === "state") {
       const entries = (
         await q(
-          "select * from entries where (year=$1 and student=any($2::int[])) or student is null order by seq",
+          "select e.*, p.role as author_role from entries e left join people p on p.id=e.author where (e.year=$1 and e.student=any($2::int[])) or e.student is null order by e.seq",
           [y, ids],
         )
-      ).map(unpack);
+      ).map((row) =>
+        row.kind === "Feedback"
+          ? { ...unpack(row), fromFamily: row.author_role === "Family" }
+          : unpack(row),
+      );
       const people = (
         await q(
           "select id,name,role,active,student,details from people order by id",
@@ -196,7 +219,7 @@ export function service(secret, invite) {
           "select id,student,category,filename,at from files where year=$1 and student=any($2::int[])",
           [y, ids],
         )
-      ).filter((f) => canFile(p, f.category));
+      ).filter((f) => canFile(p, f.category, byChild.get(f.student)));
       return {
         me: cleanPerson(p),
         year: y,
@@ -204,7 +227,7 @@ export function service(secret, invite) {
           (a, b) => b - a,
         ),
         children: reader(p)
-          ? children
+          ? children.map(publicProfile)
           : children.map((x) =>
               pick(x, "id name grade section year strengths interests"),
             ),
@@ -221,7 +244,11 @@ export function service(secret, invite) {
         b.file,
         y,
       ]);
-      check(file && ids.includes(file.student) && canFile(p, file.category));
+      check(
+        file &&
+          ids.includes(file.student) &&
+          canFile(p, file.category, byChild.get(file.student)),
+      );
       await audit("Downloaded file", file.id);
       return { data: Buffer.from(file.bytes).toString("base64") };
     }
@@ -236,6 +263,22 @@ export function service(secret, invite) {
       "PINs must be provided separately.",
     );
     validate(d);
+    const editingClinical = clinicalKeys.some(
+      (key) =>
+        Object.hasOwn(d, key) &&
+        (key !== "previous" || ["profile", "promote"].includes(action)),
+    );
+    if (editingClinical) {
+      check(
+        ["profile", "promote"].includes(action) && clinicalAccess(p, c || d),
+        "Clinical access required.",
+      );
+      if (d.assessmentDate)
+        check(
+          validDay(d.assessmentDate) && d.assessmentDate <= today(),
+          "Check the clinical assessment date.",
+        );
+    }
     if (action === "account") {
       check(admin && (!b.id || (Number.isInteger(b.id) && b.id !== p.id)));
       requireKeys(d, "name role");
@@ -258,7 +301,12 @@ export function service(secret, invite) {
         d.role,
         d.pin ? digest(d.pin) : old.pin,
         d.status !== "Inactive",
-        pick(d, "designation department grades programmes"),
+        {
+          ...pick(d, "designation department grades programmes"),
+          ...(clinicalRoles.includes(d.role)
+            ? { clinicalAccess: d.clinicalAccess === "Yes" ? "Yes" : "No" }
+            : {}),
+        },
       ];
       if (old) {
         await q(
@@ -266,6 +314,17 @@ export function service(secret, invite) {
           [...values, old.id],
         );
         await q("delete from sessions where person=$1", [old.id]);
+        if (
+          clinicalRoles.includes(d.role) &&
+          (old.details?.clinicalAccess !== "No") !==
+            (d.clinicalAccess === "Yes")
+        )
+          await audit(
+            d.clinicalAccess === "Yes"
+              ? "Granted clinical access"
+              : "Revoked clinical access",
+            old.id,
+          );
       } else
         await q(
           "insert into people(name,role,pin,active,details) values($1,$2,$3,$4,$5)",
@@ -285,6 +344,15 @@ export function service(secret, invite) {
         !b.id || (c && c.revision === b.revision),
         "Profile changed or unavailable. Refresh the page.",
       );
+      if (c && !admin)
+        check(
+          (d.educator || "") === (c.educator || ""),
+          "An administrator must change the assigned special educator.",
+        );
+      // Preserve restricted fields when an editor receives only the general profile.
+      if (c)
+        for (const key of clinicalKeys)
+          if (Object.hasOwn(c, key) && !Object.hasOwn(d, key)) d[key] = c[key];
       requireKeys(d, "name grade admission dob");
       if (d.enrolmentYear)
         check(
@@ -373,7 +441,7 @@ export function service(secret, invite) {
           const data = {
             ...pick(
               e,
-              "skill domain area customArea subarea outcome longTerm shortTerm criterion strategy resources accommodations progress programme owner evaluationMethod",
+              "skill domain area customArea subarea attempts targetCount targetChecks outcome longTerm shortTerm criterion strategy resources accommodations progress programme owner evaluationMethod",
             ),
             previous: e.uid,
             status: "Draft",
@@ -391,10 +459,18 @@ export function service(secret, invite) {
         promote ? "Promoted child" : c ? "Updated profile" : "Registered child",
         id + " / " + target,
       );
+      if (
+        editingClinical &&
+        !isDeepStrictEqual(
+          pick(d, clinicalFields),
+          pick(c || {}, clinicalFields),
+        )
+      )
+        await audit("Updated clinical profile", id + " / " + target);
       return { id, year: target };
     }
     if (action === "upload") {
-      check(c && canFile(p, d.category));
+      check(c && canFile(p, d.category, c));
       requireKeys(d, "category filename");
       const bytes = Buffer.from(b.bytes, "base64");
       check(
@@ -439,9 +515,18 @@ export function service(secret, invite) {
         "Record changed. Refresh before editing.",
       );
       check(
-        !["Session", "Feedback", "Assessment", "Counselling"].includes(k) &&
+        !["Feedback", "Assessment", "Counselling"].includes(k) &&
           !(k === "Screening" && old.status === "Complete"),
       );
+      if (k === "Session")
+        check(
+          old.quick === "Yes" &&
+            d.quick === "Yes" &&
+            old.author === p.id &&
+            old.date === today() &&
+            old.goal === d.goal,
+          "Only the author may correct today's quick observation.",
+        );
       if (k === "Referral") check(reader(p));
     }
     if (!global) check(validDay(d.date), "Check the record date.");
@@ -526,6 +611,17 @@ export function service(secret, invite) {
     if (k === "IEP") {
       requireKeys(d, "domain skill outcome present review criterion progress");
       check(goalStates.includes(d.progress));
+      if (d.attempts || d.targetCount || d.targetChecks) {
+        const positive = (n) =>
+          typeof n === "string" && /^[1-9][0-9]{0,2}$/.test(n);
+        check(
+          positive(d.attempts) &&
+            positive(d.targetCount) &&
+            +d.targetCount <= +d.attempts &&
+            (!d.targetChecks || positive(d.targetChecks)),
+          "Enter whole numbers from 1 to 999. The target must fit the number of opportunities.",
+        );
+      }
       if (d.progress === "Discontinued") requireKeys(d, "justification");
       if (!old || (!old.baseline && old.previous && d.baseline)) {
         const a = await related(d.baseline);
@@ -553,6 +649,7 @@ export function service(secret, invite) {
         );
       } else check(["Draft", "In review"].includes(d.status));
     }
+
     if (k === "Session" && d.mode === "Group") requireKeys(d, "group");
     if (k === "Session" || k === "Plan") {
       const goal = await related(d.goal);
@@ -560,6 +657,24 @@ export function service(secret, invite) {
         goal.kind === "IEP" && goal.status === "Approved",
         "Choose an approved goal.",
       );
+      if (k === "Session" && d.quick === "Yes") {
+        check(
+          d.date === today() &&
+            d.attendance === "Present" &&
+            goal.progress !== "Discontinued",
+        );
+        requireKeys(d, "setting observations");
+        if (goal.attempts) {
+          check(
+            d.attempts === goal.attempts &&
+              /^(0|[1-9][0-9]{0,2})$/.test(d.successes) &&
+              +d.successes <= +goal.attempts,
+            "Check the number of successful attempts.",
+          );
+          d.score = d.successes + "/" + goal.attempts;
+        } else check(!d.attempts && !d.successes && !d.score);
+        d.performance = d.observations;
+      }
       requireKeys(
         d,
         k === "Session"

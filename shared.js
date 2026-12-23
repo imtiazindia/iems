@@ -29,6 +29,24 @@ export const lead = (p) =>
 export const clinician = (p) => p.role === "Counsellor";
 export const specialist = (p) =>
   lead(p) || ["Special Educator", "Resource Teacher"].includes(p.role);
+// Clinical permission never extends the annual caseload.
+export const clinicalFields =
+  "diagnosis disabilityClassification severity severityScope associatedDifficulties assessmentDate medical previous therapy milestones";
+export const restrictedDocuments = [
+  "Medical",
+  "Psychological",
+  "Speech and language",
+  "Occupational therapy",
+];
+export const clinicalRoles = ["Special Educator"];
+export function clinicalAccess(person, child) {
+  return (
+    person.role === "Administrator" ||
+    (clinicalRoles.includes(person.role) &&
+      person.details?.clinicalAccess !== "No" &&
+      Number(child?.educator) === person.id)
+  );
+}
 export const classroom = (p) => p.role === "Class Teacher";
 export const domains = [
   "Cognitive development",

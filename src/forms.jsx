@@ -18,6 +18,9 @@ import {
   classroom,
   title,
   iepAreas,
+  clinicalAccess,
+  clinicalRoles,
+  restrictedDocuments,
   reportArea,
 } from "../shared";
 import { useApp, pretty, staffName } from "./state";
@@ -60,6 +63,12 @@ export const sections = {
     "strengths",
     "interests",
     "learning|Preferred learning methods",
+    "childVoice|In the child’s own words|area",
+    "learningNeeds|Learning needs and supports|area",
+    "regulation|Participation and regulation|area",
+    "focusNext|Focus for the next session|area",
+    "familyPriority|Family priority|area",
+    "reviewFocus|For the team review|area",
     "communication|Communication preferences",
     "motivators",
     "independence|Independent skills",
@@ -69,12 +78,19 @@ export const sections = {
     "reason|Referral reason",
     "concerns|Parent concerns",
     "teacherNotes|Teacher observations",
+    "schoolHistory|School history",
+  ],
+  "Clinical profile · restricted": [
+    "diagnosis|Documented diagnosis",
+    "disabilityClassification|Disability classification",
+    "severity|Documented severity",
+    "severityScope|Area to which severity applies",
+    "assessmentDate|Clinical assessment date|date",
+    "associatedDifficulties|Associated difficulties|area",
     "milestones",
     "medical|Medical history",
     "previous|Previous assessments",
     "therapy|Previous interventions",
-    "diagnosis|Documented diagnosis",
-    "schoolHistory|School history",
   ],
 };
 const stagesExtra = {
@@ -135,33 +151,48 @@ function schema(kind, app, d, original, c) {
   ];
   const evaluation = "evaluationMethod|Type of evaluation";
   if (kind === "Profile" || kind === "Promote")
-    return Object.entries(sections).flatMap(([k, v], i) => [
-      "#" + k,
-      ...v,
-      ...(i
-        ? []
-        : [
-            select("grade", "Grade", grades, true),
-            ["programmes", "Programmes *", programmes, "multi"],
-            ...team.map((key) =>
-              select(
-                key,
-                key === "teacher" ? "Class teacher" : pretty(key),
-                options,
-              ),
-            ),
-            ...(!original ? ["pin*|Parent PIN (1000–5000)|pin"] : []),
-            ...(kind === "Promote"
-              ? [
+    return Object.entries(sections)
+      .filter(
+        ([label]) =>
+          !label.startsWith("Clinical") ||
+          (clinicalAccess(me, original || d) &&
+            kind === "Profile" &&
+            (!original || app.clinicalLoaded)),
+      )
+      .flatMap(([k, v], i) => [
+        "#" + k,
+        ...v,
+        ...(i
+          ? []
+          : [
+              select("grade", "Grade", grades, true),
+              ["programmes", "Programmes *", programmes, "multi"],
+              ...team
+                .filter(
+                  (key) =>
+                    key !== "educator" ||
+                    !original ||
+                    me.role === "Administrator",
+                )
+                .map((key) =>
                   select(
-                    "carry",
-                    "Carry forward unfinished approved goals as drafts",
-                    yes,
+                    key,
+                    key === "teacher" ? "Class teacher" : pretty(key),
+                    options,
                   ),
-                ]
-              : []),
-          ]),
-    ]);
+                ),
+              ...(!original ? ["pin*|Parent PIN (1000–5000)|pin"] : []),
+              ...(kind === "Promote"
+                ? [
+                    select(
+                      "carry",
+                      "Carry forward unfinished approved goals as drafts",
+                      yes,
+                    ),
+                  ]
+                : []),
+            ]),
+      ]);
   return {
     Account: [
       "name*|Display name",
@@ -178,6 +209,15 @@ function schema(kind, app, d, original, c) {
       status,
       (original ? "pin|New PIN (blank keeps current)" : "pin*|Staff PIN") +
         "|pin",
+      ...(clinicalRoles.includes(d.role)
+        ? [
+            select(
+              "clinicalAccess",
+              "Clinical profile access within assigned caseload",
+              yes,
+            ),
+          ]
+        : []),
       "designation",
       "department",
       ...(d.role === "Coordinator"
@@ -283,6 +323,9 @@ function schema(kind, app, d, original, c) {
       "outcome*|Expected outcome|area",
       "criterion*|Measurement criteria",
       "mastery|Mastery criterion",
+      "attempts|Opportunities per check (optional)|number",
+      "targetCount|Successful attempts required|number",
+      "targetChecks|Consecutive checks required|number",
       "conditions",
       support,
       "review*|Review date|date",
@@ -431,10 +474,7 @@ function schema(kind, app, d, original, c) {
           ? ["Counselling"]
           : [
               "Academic",
-              "Medical",
-              "Psychological",
-              "Speech and language",
-              "Occupational therapy",
+              ...(clinicalAccess(me, c) ? restrictedDocuments : []),
               "Previous IEP",
               "Signed IEP",
               "Evidence",
@@ -460,9 +500,10 @@ function defaults(kind, app, child, source) {
           name: source.name,
           role: source.role,
           status: source.active ? "Active" : "Inactive",
+          clinicalAccess: source.role === "Special Educator" ? "Yes" : "No",
           ...source.details,
         }
-      : { role: "Special Educator", status: "Active" };
+      : { role: "Special Educator", status: "Active", clinicalAccess: "Yes" };
   if (kind === "Promote")
     return {
       ...strip(source),
@@ -604,6 +645,7 @@ export function Editor({ kind, child, source, initial, close }) {
     fail("");
     try {
       let data = { ...d };
+      delete data.clinicalLoaded;
       let req = {
         action: "save",
         kind,
@@ -794,7 +836,10 @@ export function Editor({ kind, child, source, initial, close }) {
               }[kind] || kind.toLowerCase());
   return (
     <Dialog heading={heading} close={close}>
-      <form onSubmit={submit}>
+      <form
+        className={kind === "Profile" ? "noPrint" : undefined}
+        onSubmit={submit}
+      >
         <div className="fields">
           {!global &&
             (child ? (
@@ -829,7 +874,14 @@ export function Editor({ kind, child, source, initial, close }) {
                 </select>
               </label>
             ))}
-          {(global || id > 0) && schema(kind, app, d, source, c).map(field)}
+          {(global || id > 0) &&
+            schema(
+              kind,
+              { ...app, clinicalLoaded: initial?.clinicalLoaded === true },
+              d,
+              source,
+              c,
+            ).map(field)}
         </div>
         <div className="actions">
           {error && <p role="alert">{error}</p>}

@@ -45,6 +45,7 @@ export async function handler(event) {
     const type = {
       html: "text/html; charset=utf-8",
       png: "image/png",
+      svg: "image/svg+xml",
       js: "text/javascript",
       css: "text/css",
       woff2: "font/woff2",
